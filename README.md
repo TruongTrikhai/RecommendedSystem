@@ -24,6 +24,8 @@ Recent shoppers often returned to buy something different. In the two training w
 
 **Customer segments.** Shoppers who last bought 1–7 days earlier accounted for 13.85% of eligible customer–weeks and 65.25% of repeat item labels. The [Day 5 report](reports/day-05/segments.md) compares all three groups by week and explains why a growing group can have more buyers even as its purchase rate falls.
 
+**Ranking metrics.** The [weekly evaluator](src/metrics.py) scores any ordered list against the same eligible cohort and catalog. The [Day 7 hand calculation](reports/day-07/metrics.md) shows how reordering a fixed set of candidates can improve MAP@12 while HitRate@12 and Recall@200 stay unchanged. All ranking examples use synthetic purchases.
+
 ## Run the example
 
 From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The data preparation tests create synthetic inputs in temporary directories and run DuckDB locally. They require no GPU or Kaggle account.
@@ -31,10 +33,13 @@ From the repository root, use Python 3.12 in a virtual environment. The Day 1 ex
 ```sh
 python -m pip install -r requirements.txt
 python -m src.day01
+python -m src.day07
 python -m unittest discover -s tests -v
 ```
 
 The Day 1 example prints the prediction windows and scores two lists for five synthetic shoppers. Both lists match a purchase for two of the three buyers. One ranks the correct items earlier. The [worked example](reports/day-01/brief.md#worked-example) shows why MAP@12 changes while HitRate@12 stays the same.
+
+The Day 7 example moves one purchased item from rank 13 to rank 2 for a single shopper. It prints the before-and-after ranking metrics, catalog coverage and share of recommendations that repeat a past purchase. Both examples run with the Python standard library.
 
 ## Planned comparison
 

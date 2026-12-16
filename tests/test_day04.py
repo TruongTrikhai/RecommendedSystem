@@ -9,6 +9,7 @@ import duckdb
 from scripts.build_day04_notebook import build
 from src.day03 import build_weeks
 from src.day04 import audit, build_outcomes, prepare
+from src.metrics import evaluate_week
 from src.protocol import load_config
 
 
@@ -74,6 +75,28 @@ class OutcomeTests(unittest.TestCase):
         self.assertEqual(hits, 5)
         self.assertEqual(hits / w["buyers"], 0.25)
         self.assertEqual(w["buyers"] / w["eligible"], 0.20)
+
+    def test_weekly_items_feed_ranking_metrics_without_filtering_missed_labels(self):
+        weeks, _ = build_outcomes(self.db, self.root, self.root)
+        start, cutoff, _, _ = weeks[0]
+        history = dict(self.db.execute("""
+            SELECT customer_id, list(DISTINCT article_id) FROM transactions
+            WHERE t_dat >= ? AND t_dat < ? GROUP BY customer_id
+        """, [start, cutoff]).fetchall())
+        labels = dict(self.db.execute("""
+            SELECT customer_id, list(article_id) FROM weekly_items
+            WHERE week_start = ? GROUP BY customer_id
+        """, [cutoff]).fetchall())
+        rankings = {user: ["0001", "0003"] for user in history}
+        metrics, scores = evaluate_week(history, labels, rankings, display_k=12, candidate_k=200)
+        self.assertEqual((metrics["eligible"], metrics["buyers"]), (100, 20))
+        # u00 bought 0001, 0002 and 0003. The last pre-week 0002 is 91 days old.
+        # u01 matched rank 2. The remaining 18 buyers all purchased unseen 0006.
+        self.assertAlmostEqual(scores["u00"].ap, 2 / 3)
+        self.assertAlmostEqual(metrics["MAP@12"], (2 / 3 + 1 / 2) / 20)
+        self.assertAlmostEqual(metrics["Recall@200"], (2 / 3 + 1) / 20)
+        self.assertEqual(metrics["HitRate@12"], 2 / 20)
+        self.assertEqual(metrics["coverage"], 2 / 4)
 
     def test_repeat_is_customer_specific_and_uses_only_previous_90_days(self):
         build_outcomes(self.db, self.root, self.root)

@@ -2,23 +2,8 @@
 
 from statistics import fmean
 
+from .metrics import average_precision
 from .protocol import load_config, window
-
-
-def average_precision(purchases: set[str], ranked: list[str], k: int) -> float:
-    """Score one buyer, retaining missed purchases in the denominator."""
-    if not purchases or k <= 0:
-        raise ValueError("AP requires a buyer and a positive cutoff.")
-    shown = ranked[:k]
-    if len(set(shown)) != len(shown):
-        raise ValueError("Deduplicate the recommendation list before scoring.")
-    hits = 0
-    total = 0.0
-    for position, item in enumerate(shown, 1):
-        if item in purchases:
-            hits += 1
-            total += hits / position
-    return total / min(k, len(purchases))
 
 
 def worked_example(k: int) -> dict[str, float]:
