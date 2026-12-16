@@ -1,0 +1,165 @@
+{
+  "counts": [
+    {
+      "week_start": "2020-08-12",
+      "split": "train",
+      "segment": "1-7",
+      "eligible": 74833,
+      "buyers": 14116,
+      "distinct_items": 47396,
+      "repeat_items": 4753
+    },
+    {
+      "week_start": "2020-08-12",
+      "split": "train",
+      "segment": "8-30",
+      "eligible": 181920,
+      "buyers": 20854,
+      "distinct_items": 67949,
+      "repeat_items": 1875
+    },
+    {
+      "week_start": "2020-08-12",
+      "split": "train",
+      "segment": "31-90",
+      "eligible": 288637,
+      "buyers": 19560,
+      "distinct_items": 66098,
+      "repeat_items": 671
+    },
+    {
+      "week_start": "2020-08-19",
+      "split": "train",
+      "segment": "1-7",
+      "eligible": 71094,
+      "buyers": 13128,
+      "distinct_items": 41710,
+      "repeat_items": 3873
+    },
+    {
+      "week_start": "2020-08-19",
+      "split": "train",
+      "segment": "8-30",
+      "eligible": 181480,
+      "buyers": 21190,
+      "distinct_items": 66646,
+      "repeat_items": 1728
+    },
+    {
+      "week_start": "2020-08-19",
+      "split": "train",
+      "segment": "31-90",
+      "eligible": 290736,
+      "buyers": 20277,
+      "distinct_items": 65931,
+      "repeat_items": 651
+    },
+    {
+      "week_start": "2020-08-26",
+      "split": "validation",
+      "segment": "1-7",
+      "eligible": 72035,
+      "buyers": 14096,
+      "distinct_items": 43552,
+      "repeat_items": 3742
+    },
+    {
+      "week_start": "2020-08-26",
+      "split": "validation",
+      "segment": "8-30",
+      "eligible": 175756,
+      "buyers": 22417,
+      "distinct_items": 71033,
+      "repeat_items": 1547
+    },
+    {
+      "week_start": "2020-08-26",
+      "split": "validation",
+      "segment": "31-90",
+      "eligible": 290305,
+      "buyers": 23067,
+      "distinct_items": 74760,
+      "repeat_items": 589
+    },
+    {
+      "week_start": "2020-09-02",
+      "split": "validation",
+      "segment": "1-7",
+      "eligible": 80253,
+      "buyers": 14716,
+      "distinct_items": 44321,
+      "repeat_items": 4196
+    },
+    {
+      "week_start": "2020-09-02",
+      "split": "validation",
+      "segment": "8-30",
+      "eligible": 168974,
+      "buyers": 20266,
+      "distinct_items": 64470,
+      "repeat_items": 1451
+    },
+    {
+      "week_start": "2020-09-02",
+      "split": "validation",
+      "segment": "31-90",
+      "eligible": 288016,
+      "buyers": 21050,
+      "distinct_items": 67537,
+      "repeat_items": 515
+    },
+    {
+      "week_start": "2020-09-09",
+      "split": "validation",
+      "segment": "1-7",
+      "eligible": 75822,
+      "buyers": 13958,
+      "distinct_items": 42527,
+      "repeat_items": 4310
+    },
+    {
+      "week_start": "2020-09-09",
+      "split": "validation",
+      "segment": "8-30",
+      "eligible": 170625,
+      "buyers": 19553,
+      "distinct_items": 61249,
+      "repeat_items": 1553
+    },
+    {
+      "week_start": "2020-09-09",
+      "split": "validation",
+      "segment": "31-90",
+      "eligible": 291109,
+      "buyers": 19873,
+      "distinct_items": 64930,
+      "repeat_items": 536
+    }
+  ],
+  "bootstrap": {
+    "distinct_customers": 561954,
+    "draws": 2000,
+    "seed": 42,
+    "confidence_level": 0.95,
+    "purchase_intervals": {
+      "1-7": [
+        0.18458978276528334,
+        0.18869327351413506
+      ],
+      "8-30": [
+        0.11465516505693887,
+        0.11678330120686314
+      ],
+      "31-90": [
+        0.06807683903452785,
+        0.06939691189973803
+      ]
+    },
+    "recent_minus_longest": [
+      0.11581742636638294,
+      0.12008257997559092
+    ],
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130"
+  }
+}

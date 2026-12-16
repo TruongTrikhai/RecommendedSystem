@@ -4,6 +4,16 @@ For shoppers who bought something in the last 90 days, would a personalized list
 
 This study uses the [H&M Personalized Fashion Recommendations dataset](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/data). The homepage placement is a hypothetical product scenario. Historical purchases can tell us how well a list matches what people buy. Measuring incremental sales would require a randomized experiment.
 
+## What purchase history can tell us
+
+![Training weeks, August 12–25, 2020. Seven-day purchase rates declined from 18.67% to 6.88% as the time since the previous purchase increased.](reports/day-06/purchase_rate.png)
+
+Recent shoppers often returned to buy something different. In the two training weeks, **90.32% of the items they bought** were absent from their own 90-day purchase history, counting each article once per shopper per week. We will test whether adding products from outside that history helps the recommender find more of these purchases.
+
+[Explore the notebook](notebooks/01_customer_behavior.ipynb) · [View the weekly repeat chart and analysis](reports/day-06/customer_behavior.md)
+
+## Study progress
+
 **Study design.** The [decision brief](reports/day-01/brief.md), [configuration](config.toml), and [decision rules](src/protocol.py) define the comparison before model fitting.
 
 **Data preparation.** The [Day 2 audit](reports/day-02/data_quality.md) covers Parquet conversion, reference keys, missing values, repeated purchases, and separation of the reserved week. No ranking results are available yet.
@@ -114,3 +124,26 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-05 -p artifacts/day05
 ```
 
 The output `hm_day05/segments.parquet` contains one row per prediction date and recency group. Rates are fractions. Changes ending in `_pp` are percentage points. The first week has no previous-week comparison.
+
+### Reproduce Day 6
+
+Run from the repository root to rebuild both figures from the included aggregate counts and intervals. You can also run [01_customer_behavior.ipynb](notebooks/01_customer_behavior.ipynb) in the same Python environment. No Kaggle access is needed for either step.
+
+```sh
+python -m pip install -r requirements-eda.txt
+python -m src.behavior_plots
+```
+
+To recompute the customer bootstrap, use the private Day 4 and Day 5 outputs on Kaggle. The GPU resamples customers across the two training weeks. Matplotlib renders the figures locally.
+
+```sh
+python -m scripts.build_day06_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day06 --accelerator NvidiaTeslaT4 -t 1200
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-06
+```
+
+After completion, download the aggregate results and compare them with the [public summary](reports/day-06/behavior_summary.json).
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-06 -p artifacts/day06 --file-pattern 'behavior_summary[.]json$'
+```
