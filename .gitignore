@@ -29,6 +29,7 @@ outcomes_audit.json
 hm_day05/
 segments_audit.json
 hm_day06/
+hm_day08/
 *.pem
 .venv/
 __pycache__/

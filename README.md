@@ -4,6 +4,14 @@ For shoppers who bought something in the last 90 days, would a personalized list
 
 This study uses the [H&M Personalized Fashion Recommendations dataset](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/data). The homepage placement is a hypothetical product scenario. Historical purchases can tell us how well a list matches what people buy. Measuring incremental sales would require a randomized experiment.
 
+## First validation results
+
+Putting past purchases first raised mean **MAP@12 from 0.00696 to 0.02767** across three validation weeks. The rule beat bestsellers on MAP@12 in each week. HitRate@12 rose from 6.13% to 10.17% overall, but fell in all three weeks for buyers whose last purchase was 31–90 days earlier.
+
+![Change in buyers with a top-12 match per 1,000. The most recent group gained 155.8 and the 31–90 day group lost 9.5.](reports/day-08/hit_rate.png)
+
+The comparison covers 168,996 buyer–weeks. The reserved week remains closed. [See the weekly scores, paired gains and losses](reports/day-08/baselines.md) or [inspect the aggregates](reports/day-08/validation.json).
+
 ## What purchase history can tell us
 
 ![Training weeks, August 12–25, 2020. Seven-day purchase rates declined from 18.67% to 6.88% as the time since the previous purchase increased.](reports/day-06/purchase_rate.png)
@@ -16,7 +24,7 @@ Recent shoppers often returned to buy something different. In the two training w
 
 **Study design.** The [decision brief](reports/day-01/brief.md), [configuration](config.toml), and [decision rules](src/protocol.py) define the comparison before model fitting.
 
-**Data preparation.** The [Day 2 audit](reports/day-02/data_quality.md) covers Parquet conversion, reference keys, missing values, repeated purchases, and separation of the reserved week. No ranking results are available yet.
+**Data preparation.** The [Day 2 audit](reports/day-02/data_quality.md) covers Parquet conversion, reference keys, missing values, repeated purchases, and separation of the reserved week.
 
 **Customer history.** The [weekly SQL](sql/01_customer_week.sql) calculates purchase frequency and recency at each prediction date. The [Day 3 checks](reports/day-03/customer_week.md) cover eligibility, the 90-day boundary and independent GPU verification.
 
@@ -41,7 +49,7 @@ The Day 1 example prints the prediction windows and scores two lists for five sy
 
 The Day 7 example moves one purchased item from rank 13 to rank 2 for a single shopper. It prints the before-and-after ranking metrics, catalog coverage and share of recommendations that repeat a past purchase. Both examples run with the Python standard library.
 
-## Planned comparison
+## Methods and evaluation calendar
 
 | Method | What it tests |
 | --- | --- |
@@ -152,3 +160,21 @@ After completion, download the aggregate results and compare them with the [publ
 ```sh
 kaggle kernels output YOUR_USERNAME/hm-personalization-day-06 -p artifacts/day06 --file-pattern 'behavior_summary[.]json$'
 ```
+
+### Reproduce Day 8 on Kaggle
+
+Use the private outputs of Days 2 and 4. The [baseline code](src/baselines.py) builds both lists from the development partition before reading any labels for that week. The [comparison](src/day08.py) accepts only validation dates. PyTorch on CUDA [checks each buyer's scores](src/gpu_metrics.py) against the Day 7 evaluator.
+
+```sh
+python -m scripts.build_day08_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day08 --accelerator NvidiaTeslaT4 -t 1200
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-08
+```
+
+After the run completes, download the aggregate report. Compare `artifacts/day08/hm_day08/validation.json` with the [published results](reports/day-08/validation.json). Rates are fractions. The `delta` fields give B1 minus B0.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-08 -p artifacts/day08 --file-pattern 'validation[.]json$'
+```
+
+To redraw the chart locally from the included aggregate results, install `requirements-eda.txt` and run `python -m src.validation_plot`.
