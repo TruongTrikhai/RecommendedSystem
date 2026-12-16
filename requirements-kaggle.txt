@@ -1,0 +1,3 @@
+# Optional CLI for packaging and launching private notebooks from a workstation.
+kaggle==2.2.5
+six==1.17.0

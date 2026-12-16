@@ -19,6 +19,9 @@ reports/private/
 .env.*
 .kaggle/
 kaggle.json
+credentials.json
+quality.json
+hm_day02/
 *.pem
 .venv/
 __pycache__/
