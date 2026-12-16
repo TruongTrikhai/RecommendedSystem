@@ -8,9 +8,11 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 **Data preparation.** The [Day 2 audit](reports/day-02/data_quality.md) covers Parquet conversion, reference keys, missing values, repeated purchases, and separation of the reserved week. No ranking results are available yet.
 
+**Customer history.** The [weekly SQL](sql/01_customer_week.sql) calculates purchase frequency and recency at each prediction date. The [Day 3 checks](reports/day-03/customer_week.md) cover eligibility, the 90-day boundary and independent GPU verification.
+
 ## Run the example
 
-From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The Day 2 tests use DuckDB and create small synthetic CSVs in temporary directories.
+From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The Day 2 and Day 3 tests create synthetic inputs in temporary directories and run DuckDB locally. They require no GPU or Kaggle account.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -59,3 +61,16 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-02 -p artifacts/day02
 ```
 
 Use `development_transactions(db, output)` from [src/day02.py](src/day02.py) with a DuckDB connection and the prepared directory as a `Path`. The reader opens one named file and applies the configured cutoff. For initial EDA, restrict the result further to dates before August 26, 2020. Each prediction week's features must also exclude all rows on or after its start date.
+
+### Reproduce Day 3 on Kaggle
+
+Run from the repository root after the private Day 2 notebook has completed. The builder attaches that notebook's output from the same Kaggle account. Keep the inputs and results private.
+
+```sh
+python -m scripts.build_day03_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day03 --accelerator NvidiaTeslaT4 -t 1200
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-03
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-03 -p artifacts/day03 --file-pattern 'weekly_audit[.]json$'
+```
+
+Wait for the run to complete before downloading the audit. The notebook uses DuckDB for SQL and requires CUDA for the [independent check](src/gpu_check.py). A missing GPU or any mismatch stops the run. The private output is `hm_day03/customer_week.parquet`. The September 16 snapshot contains only pre-cutoff features. Use the two training dates for initial behavioral analysis.
