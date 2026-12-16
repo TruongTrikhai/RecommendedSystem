@@ -26,6 +26,8 @@ hm_day03/
 weekly_audit.json
 hm_day04/
 outcomes_audit.json
+hm_day05/
+segments_audit.json
 *.pem
 .venv/
 __pycache__/

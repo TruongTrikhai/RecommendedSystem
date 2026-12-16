@@ -12,6 +12,8 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 **Seven-day purchases.** The [Day 4 analysis](reports/day-04/weekly_outcomes.md) finds that 3.59% of purchased customer–item pairs across five development weeks repeat an exact article from the previous 90 days. The [label query](sql/02_weekly_outcomes.sql) preserves customers who made no purchase.
 
+**Customer segments.** Shoppers who last bought 1–7 days earlier accounted for 13.85% of eligible customer–weeks and 65.25% of repeat item labels. The [Day 5 report](reports/day-05/segments.md) compares all three groups by week and explains why a growing group can have more buyers even as its purchase rate falls.
+
 ## Run the example
 
 From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The data preparation tests create synthetic inputs in temporary directories and run DuckDB locally. They require no GPU or Kaggle account.
@@ -94,3 +96,21 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-04 -p artifacts/day04
 ```
 
 Use `hm_day04/weekly_outcomes.parquet` to count eligible shoppers and buyers. Use `hm_day04/weekly_items.parquet` for the purchased article IDs, including items that a future candidate generator might miss. Keep the seven-day outcomes out of model inputs.
+
+### Reproduce Day 5 on Kaggle
+
+Run after the private Day 4 notebook finishes. The [segment query](sql/03_segments.sql) reads the weekly outcomes. The [audit](src/day05.py) checks the weekly totals against the Day 4 JSON and requires an independent CUDA check on Kaggle.
+
+```sh
+python -m scripts.build_day05_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day05 --accelerator NvidiaTeslaT4 -t 1200
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-05
+```
+
+After completion, download the aggregate audit to review the 15 rows.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-05 -p artifacts/day05 --file-pattern 'segments_audit[.]json$'
+```
+
+The output `hm_day05/segments.parquet` contains one row per prediction date and recency group. Rates are fractions. Changes ending in `_pp` are percentage points. The first week has no previous-week comparison.
