@@ -1,0 +1,32 @@
+# Local planning notes
+KE_HOACH*.md
+
+# Data, generated models and private reports stay outside version control
+data/
+artifacts/
+models/
+outputs/
+reports/private/
+*.parquet
+*.duckdb*
+*.csv
+*.zip
+*.pkl
+*.joblib
+
+# Credentials and machine-specific files
+.env
+.env.*
+.kaggle/
+kaggle.json
+*.pem
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.idea/
+.vscode/
+.DS_Store

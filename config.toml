@@ -1,0 +1,26 @@
+# Week starts are inclusive. History always ends before the prediction date.
+[calendar]
+history_days = 90
+horizon_days = 7
+train = [2020-08-12, 2020-08-19]
+validation = [2020-08-26, 2020-09-02, 2020-09-09]
+holdout = 2020-09-16
+
+[ranking]
+display_k = 12
+candidate_k = 200
+popularity_days = 7
+baseline = "B0"
+# Earlier entries win ties in mean validation MAP.
+challengers = ["B1", "B2", "L"]
+
+[inference]
+seed = 42
+paired_resamples = 2000
+confidence_level = 0.95
+
+# Illustrative business assumptions set before observing outcomes.
+[decision]
+min_validation_wins = 2
+max_hit_rate_drop_vs_b0 = 0.005  # absolute, 5 fewer hits per 1,000 buyers
+min_coverage_ratio_vs_b1 = 0.95  # relative to the personalized repeat-purchase rule
