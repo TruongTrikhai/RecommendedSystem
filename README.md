@@ -10,9 +10,11 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 **Customer history.** The [weekly SQL](sql/01_customer_week.sql) calculates purchase frequency and recency at each prediction date. The [Day 3 checks](reports/day-03/customer_week.md) cover eligibility, the 90-day boundary and independent GPU verification.
 
+**Seven-day purchases.** The [Day 4 analysis](reports/day-04/weekly_outcomes.md) finds that 3.59% of purchased customer–item pairs across five development weeks repeat an exact article from the previous 90 days. The [label query](sql/02_weekly_outcomes.sql) preserves customers who made no purchase.
+
 ## Run the example
 
-From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The Day 2 and Day 3 tests create synthetic inputs in temporary directories and run DuckDB locally. They require no GPU or Kaggle account.
+From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The data preparation tests create synthetic inputs in temporary directories and run DuckDB locally. They require no GPU or Kaggle account.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -74,3 +76,21 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-03 -p artifacts/day03
 ```
 
 Wait for the run to complete before downloading the audit. The notebook uses DuckDB for SQL and requires CUDA for the [independent check](src/gpu_check.py). A missing GPU or any mismatch stops the run. The private output is `hm_day03/customer_week.parquet`. The September 16 snapshot contains only pre-cutoff features. Use the two training dates for initial behavioral analysis.
+
+### Reproduce Day 4 on Kaggle
+
+The private notebook attaches both earlier outputs. It reads only the development transactions and the customer history table. Keep those inputs and the two labeled Parquet tables private.
+
+```sh
+python -m scripts.build_day04_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day04 --accelerator NvidiaTeslaT4 -t 1200
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-04
+```
+
+After completion, download the aggregate audit.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-04 -p artifacts/day04 --file-pattern 'outcomes_audit[.]json$'
+```
+
+Use `hm_day04/weekly_outcomes.parquet` to count eligible shoppers and buyers. Use `hm_day04/weekly_items.parquet` for the purchased article IDs, including items that a future candidate generator might miss. Keep the seven-day outcomes out of model inputs.
