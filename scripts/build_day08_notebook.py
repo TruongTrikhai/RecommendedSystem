@@ -15,12 +15,16 @@ FILES = (
 
 
 def build(owner, dest=DEST):
-    cells = [
-        cell("intro", """# H&M · Popularity and purchase history
+    build_validation(owner, dest, "08", FILES, """# H&M · Popularity and purchase history
 Rank from pre-cutoff transactions, then score only the three validation weeks.
 CUDA independently recomputes AP, hit and recall for every buyer and method.
 Keep the inputs private. The output contains aggregate scores only.
-""", "markdown"),
+""")
+
+
+def build_validation(owner, dest, day, files, intro):
+    cells = [
+        cell("intro", intro, "markdown"),
         cell("setup", dedent("""
             import os
             import sys
@@ -49,15 +53,16 @@ Keep the inputs private. The output contains aggregate scores only.
             os.chdir(package.name)
             sys.path.insert(0, package.name)
             Path("src").mkdir()
+            Path("sql").mkdir()
         """)),
     ]
-    for filename in FILES:
+    for filename in files:
         source = (ROOT / filename).read_text(encoding="utf-8")
         name = filename.replace("/", "-").replace(".", "-")
         cells.append(cell(name, f"%%writefile {filename}\n{source}"))
-    cells.append(cell("compare", dedent("""
-        from src.day08 import prepare
-        report = prepare(day02, day04, Path("/kaggle/working/hm_day08"), verify_gpu=True)
+    cells.append(cell("compare", dedent(f"""
+        from src.day{day} import prepare
+        report = prepare(day02, day04, Path("/kaggle/working/hm_day{day}"), verify_gpu=True)
         print(report["weekly_mean"])
         for week in report["weeks"]:
             print(week["week_start"], week["gpu_check"])
@@ -67,14 +72,14 @@ Keep the inputs private. The output contains aggregate scores only.
         "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3"}},
     }
     metadata = {
-        "id": f"{owner}/hm-personalization-day-08", "title": "HM Personalization Day 08",
-        "code_file": "day08.ipynb", "language": "python", "kernel_type": "notebook",
+        "id": f"{owner}/hm-personalization-day-{day}", "title": f"HM Personalization Day {day}",
+        "code_file": f"day{day}.ipynb", "language": "python", "kernel_type": "notebook",
         "is_private": True, "enable_gpu": True, "enable_internet": False,
         "competition_sources": [], "dataset_sources": [],
         "kernel_sources": [f"{owner}/hm-personalization-day-{d}" for d in ("02", "04")],
     }
     dest.mkdir(parents=True, exist_ok=True)
-    for name, data in (("day08.ipynb", notebook), ("kernel-metadata.json", metadata)):
+    for name, data in ((metadata["code_file"], notebook), ("kernel-metadata.json", metadata)):
         (dest / name).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 

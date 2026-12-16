@@ -14,6 +14,11 @@ baseline = "B0"
 # Earlier entries win ties in mean validation MAP.
 challengers = ["B1", "B2", "L"]
 
+[copurchase]
+min_baskets = 2
+neighbors_per_item = 10
+recent_seeds = 5
+
 [inference]
 seed = 42
 paired_resamples = 2000

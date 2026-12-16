@@ -44,7 +44,7 @@ def checked_labels(db, cutoff, recency):
     return labels
 
 
-def comparison(users, scores, keys):
+def comparison(users, scores, keys, *, baseline="B0", challenger="B1"):
     results = {}
     for name, records in scores.items():
         rows = [records[u] for u in users]
@@ -53,11 +53,12 @@ def comparison(users, scores, keys):
             for key, attr in zip(keys, ("ap", "hit", "recall"), strict=True)
         }
     results["delta"] = {
-        key: results["B1"][key] - results["B0"][key] if users else None for key in keys
+        key: results[challenger][key] - results[baseline][key] if users else None for key in keys
     }
     results["buyers"] = len(users)
-    results["gained_hits"] = sum(scores["B1"][u].hit and not scores["B0"][u].hit for u in users)
-    results["lost_hits"] = sum(scores["B0"][u].hit and not scores["B1"][u].hit for u in users)
+    old, new = scores[baseline], scores[challenger]
+    results["gained_hits"] = sum(new[u].hit and not old[u].hit for u in users)
+    results["lost_hits"] = sum(old[u].hit and not new[u].hit for u in users)
     return results
 
 

@@ -4,7 +4,19 @@ For shoppers who bought something in the last 90 days, would a personalized list
 
 This study uses the [H&M Personalized Fashion Recommendations dataset](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/data). The homepage placement is a hypothetical product scenario. Historical purchases can tell us how well a list matches what people buy. Measuring incremental sales would require a randomized experiment.
 
-## First validation results
+## Validation results
+
+Adding same-day co-purchases to the purchase-history rule improved **Recall@200 from 20.37% to 21.67%**. At the same 200-item limit, B2 recovered 13,201 purchases and displaced 8,682. The 31–90 day group lost 436 matches on balance. [Review the trade-off by week and recency](reports/day-09/copurchases.md).
+
+| Method | MAP@12 | HitRate@12 | Recall@200 |
+| --- | ---: | ---: | ---: |
+| B0 · Bestsellers | 0.00696 | 6.13% | 17.31% |
+| B1 · Past purchases first | 0.02767 | 10.17% | 20.37% |
+| B2 · Add co-purchases | **0.02836** | **10.44%** | **21.67%** |
+
+Scores average three validation weeks equally. The next ranking experiment will use the same candidates as B2.
+
+### Why look at recency?
 
 Putting past purchases first raised mean **MAP@12 from 0.00696 to 0.02767** across three validation weeks. The rule beat bestsellers on MAP@12 in each week. HitRate@12 rose from 6.13% to 10.17% overall, but fell in all three weeks for buyers whose last purchase was 31–90 days earlier.
 
@@ -16,7 +28,7 @@ The comparison covers 168,996 buyer–weeks. The reserved week remains closed. [
 
 ![Training weeks, August 12–25, 2020. Seven-day purchase rates declined from 18.67% to 6.88% as the time since the previous purchase increased.](reports/day-06/purchase_rate.png)
 
-Recent shoppers often returned to buy something different. In the two training weeks, **90.32% of the items they bought** were absent from their own 90-day purchase history, counting each article once per shopper per week. We will test whether adding products from outside that history helps the recommender find more of these purchases.
+Recent shoppers often returned to buy something different. In the two training weeks, **90.32% of the items they bought** were absent from their own 90-day purchase history, counting each article once per shopper per week. This motivated the comparison with co-purchases.
 
 [Explore the notebook](notebooks/01_customer_behavior.ipynb) · [View the weekly repeat chart and analysis](reports/day-06/customer_behavior.md)
 
@@ -178,3 +190,21 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-08 -p artifacts/day08
 ```
 
 To redraw the chart locally from the included aggregate results, install `requirements-eda.txt` and run `python -m src.validation_plot`.
+
+### Reproduce Day 9 on Kaggle
+
+Use the same private Day 2 and Day 4 outputs as for Day 8. The [SQL query](sql/04_copurchases.sql) counts pairs of distinct articles bought by the same shopper on the same date. The [candidate generator](src/copurchase.py) combines these links with B1. Each validation week gets a fresh 90-day history.
+
+```sh
+python -m scripts.build_day09_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day09 --accelerator NvidiaTeslaT4 -t 1200
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-09
+```
+
+After completion, download the aggregate results. Compare `artifacts/day09/hm_day09/copurchases.json` with the [published totals](reports/day-09/copurchases.json). The `only_B2` count tracks purchases recovered and `only_B1` tracks purchases displaced. Each customer–article pair counts once per week.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-09 -p artifacts/day09 --file-pattern 'copurchases[.]json$'
+```
+
+To redraw the gains and losses from the published aggregates, install `requirements-eda.txt` and run `python -m src.copurchase_plot`.
