@@ -16,6 +16,8 @@ Adding same-day co-purchases to the purchase-history rule improved **Recall@200 
 
 Scores average three validation weeks equally. The next ranking experiment will use the same candidates as B2.
 
+**Independent check.** For September 9–15, a separate Python implementation reproduced all 1,612,668 ordered lists and 160,152 buyer–method score sets. That week, **25.88% of buyers** had no purchases in the previous 90 days and fell outside the personalized comparison. [Review the audit, denominators and memory use](reports/day-10/audit.md).
+
 ### Why look at recency?
 
 Putting past purchases first raised mean **MAP@12 from 0.00696 to 0.02767** across three validation weeks. The rule beat bestsellers on MAP@12 in each week. HitRate@12 rose from 6.13% to 10.17% overall, but fell in all three weeks for buyers whose last purchase was 31–90 days earlier.
@@ -208,3 +210,21 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-09 -p artifacts/day09
 ```
 
 To redraw the gains and losses from the published aggregates, install `requirements-eda.txt` and run `python -m src.copurchase_plot`.
+
+### Reproduce the Day 10 audit
+
+The [Python reference](src/reference_week.py) reconstructs the last validation week from Day 2 development transactions. The [audit](src/day10.py) checks it against the original rankings, Day 4 labels and Day 7 scores. It also uses CUDA to count the purchased items unique to each candidate list, shared by both or missing from both.
+
+```sh
+python -m scripts.build_day10_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day10 --accelerator NvidiaTeslaT4 -t 1200
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-10
+```
+
+Once the private run completes, download the aggregate audit. Runtime and memory use can vary between runs.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-10 -p artifacts/day10 --file-pattern 'week_audit[.]json$'
+```
+
+To check the published totals and run the synthetic tests locally, install `requirements.txt` and run `python -m unittest discover -s tests -p test_day10.py -v`.

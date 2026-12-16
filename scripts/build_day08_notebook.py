@@ -22,7 +22,7 @@ Keep the inputs private. The output contains aggregate scores only.
 """)
 
 
-def build_validation(owner, dest, day, files, intro):
+def build_validation(owner, dest, day, files, intro, *, show=None):
     cells = [
         cell("intro", intro, "markdown"),
         cell("setup", dedent("""
@@ -60,13 +60,16 @@ def build_validation(owner, dest, day, files, intro):
         source = (ROOT / filename).read_text(encoding="utf-8")
         name = filename.replace("/", "-").replace(".", "-")
         cells.append(cell(name, f"%%writefile {filename}\n{source}"))
-    cells.append(cell("compare", dedent(f"""
+    run = dedent(f"""
         from src.day{day} import prepare
         report = prepare(day02, day04, Path("/kaggle/working/hm_day{day}"), verify_gpu=True)
+    """)
+    summary = show or dedent("""
         print(report["weekly_mean"])
         for week in report["weeks"]:
             print(week["week_start"], week["gpu_check"])
-    """)))
+    """).strip()
+    cells.append(cell("compare", run + summary))
     notebook = {
         "nbformat": 4, "nbformat_minor": 5, "cells": cells,
         "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3"}},
