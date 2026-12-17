@@ -47,3 +47,14 @@ quotas = [
 [candidate_week]
 pool = "B2"  # Day 11 decision, checked against reports/day-11/retrieval.json
 buyers_per_batch = 2048
+
+# First configuration. Fit once with no validation monitoring.
+[ranker]
+rounds = 80
+learning_rate = 0.05
+num_leaves = 31
+min_data_in_leaf = 250
+max_bin = 63
+lambdarank_truncation_level = 15
+seed = 42
+num_threads = 2

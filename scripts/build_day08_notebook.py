@@ -22,7 +22,7 @@ Keep the inputs private. The output contains aggregate scores only.
 """)
 
 
-def build_validation(owner, dest, day, files, intro, *, show=None):
+def build_validation(owner, dest, day, files, intro, *, show=None, with_candidates=False):
     cells = [
         cell("intro", intro, "markdown"),
         cell("setup", dedent("""
@@ -60,9 +60,15 @@ def build_validation(owner, dest, day, files, intro, *, show=None):
         source = (ROOT / filename).read_text(encoding="utf-8")
         name = filename.replace("/", "-").replace(".", "-")
         cells.append(cell(name, f"%%writefile {filename}\n{source}"))
+    sources = ["02", "04"]
+    inputs = "day02, day04"
+    if with_candidates:
+        sources.append("12")
+        inputs += ", day12"
+        cells.append(cell("candidates", 'day12 = upstream("12", "candidate_audit.json")'))
     run = dedent(f"""
         from src.day{day} import prepare
-        report = prepare(day02, day04, Path("/kaggle/working/hm_day{day}"), verify_gpu=True)
+        report = prepare({inputs}, Path("/kaggle/working/hm_day{day}"), verify_gpu=True)
     """)
     summary = show or dedent("""
         print(report["weekly_mean"])
@@ -79,7 +85,7 @@ def build_validation(owner, dest, day, files, intro, *, show=None):
         "code_file": f"day{day}.ipynb", "language": "python", "kernel_type": "notebook",
         "is_private": True, "enable_gpu": True, "enable_internet": False,
         "competition_sources": [], "dataset_sources": [],
-        "kernel_sources": [f"{owner}/hm-personalization-day-{d}" for d in ("02", "04")],
+        "kernel_sources": [f"{owner}/hm-personalization-day-{d}" for d in sources],
     }
     dest.mkdir(parents=True, exist_ok=True)
     for name, data in ((metadata["code_file"], notebook), ("kernel-metadata.json", metadata)):

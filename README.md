@@ -6,6 +6,8 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 ## Validation results
 
+**B2 beat the first LambdaRank model on MAP@12 in all three weeks.** With identical candidates, the model improved top-12 matches by 19.9 per 1,000 buyers who had shopped in the last week. Both older groups lost matches. Mean catalog coverage fell from 64.91% to 39.46%. [See who gained and lost a match](reports/day-13/lambdarank.md#who-gained-or-lost-a-match).
+
 **Keep B2 for the ranking experiment.** Adding product variants and age-group bestsellers (C3) improved Recall@200 in all three weeks. Its mean gain of 0.559 percentage points fell short of the one-point threshold. C3 recovered 13,963 purchases that B2 missed, but displaced 12,411 matches. [See the quota selection, weekly recall and source breakdown](reports/day-11/retrieval.md).
 
 Adding same-day co-purchases to the purchase-history rule improved **Recall@200 from 20.37% to 21.67%**. At the same 200-item limit, B2 recovered 13,201 purchases and displaced 8,682. The 31–90 day group lost 436 matches on balance. [Review the trade-off by week and recency](reports/day-09/copurchases.md).
@@ -16,6 +18,7 @@ Adding same-day co-purchases to the purchase-history rule improved **Recall@200 
 | B1 · Past purchases first | 0.02767 | 10.17% | 20.37% |
 | B2 · Add co-purchases | **0.02836** | **10.44%** | 21.67% |
 | C3 · Add variants and age-group bestsellers | **0.02836** | **10.44%** | **22.23%** |
+| L · LambdaRank on B2, first configuration | 0.02670 | 10.32% | 21.67% |
 
 Scores average three validation weeks equally. C3 replaces items at the tail of B2, leaving the top 12 unchanged. The [decision protocol](reports/day-01/brief.md#decision-protocol) records the changes made after the initial validation results and before Test.
 
@@ -57,7 +60,7 @@ Recent shoppers often returned to buy something different. In the four training 
 
 ## Run the example
 
-From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The data preparation tests create synthetic inputs in temporary directories and run DuckDB and NumPy locally. They require no GPU or Kaggle account.
+From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The tests use DuckDB, NumPy and LightGBM on synthetic transactions in temporary directories. They require no GPU or Kaggle account.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -86,7 +89,7 @@ Build features only from the preceding 90 days. Keep the full eligible populatio
 
 | Stage | Week starts in 2020 | Purpose |
 | --- | --- | --- |
-| Training | Jul 29, Aug 5, Aug 12, Aug 19 | Construct historical features and labels for the ranker. |
+| Training | Jul 29, Aug 5, Aug 12, Aug 19 | Fit LambdaRank on buyer–weeks with both label values. |
 | Validation | Aug 26, Sep 2, Sep 9 | Compare configurations using equally weighted weeks. |
 | Holdout | Sep 16 | Evaluate the frozen comparison once, through Sep 22. |
 
@@ -274,3 +277,23 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-12 -p artifacts/day12
 ```
 
 Compare `artifacts/day12/hm_day12/candidate_audit.json` with the [published counts](reports/day-12/candidate_audit.json). Runtime and compressed size can vary. Run `python -m unittest discover -s tests -p test_day12.py -v` for the feature and leakage checks. Install `requirements-eda.txt` and run `python -m src.candidate_plot` to redraw the [weekly match chart](reports/day-12/candidate_matches.png).
+
+### Reproduce Day 13 on Kaggle
+
+The [notebook builder](scripts/build_day13_notebook.py) attaches the same owner's private Day 2, 4 and 12 outputs. The [training code](src/ranker.py) reads the four training partitions and fits one fixed [configuration](config.toml). The [evaluation](src/day13.py) reloads the saved model, reranks every validation list and verifies each buyer's scores on CUDA.
+
+```sh
+python -m scripts.build_day13_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day13 --accelerator NvidiaTeslaT4 -t 2700
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-13
+```
+
+Keep `hm_day13/ranker.txt` private on Kaggle. After completion, download the aggregate report only.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-13 -p artifacts/day13 --file-pattern 'ranker_audit[.]json$'
+```
+
+Compare `artifacts/day13/hm_day13/ranker_audit.json` with the [published audit](reports/day-13/ranker_audit.json). Check the recorded LightGBM version and device before comparing results. The notebook requests the OpenCL GPU learner and records a CPU fallback if that backend is unavailable. CUDA is required for stable sorting and independent score checks in either case. Run `python -m unittest discover -s tests -p test_day13.py -v` for the group, scoring and leakage tests.
+
+The [Day 13 report](reports/day-13/lambdarank.md) includes the weekly scores, training population and runtime. Install `requirements-eda.txt` and run `python -m src.ranker_plot` to regenerate the [paired match chart](reports/day-13/paired_hits.png).
