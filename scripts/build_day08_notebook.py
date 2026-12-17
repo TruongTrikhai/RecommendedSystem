@@ -77,9 +77,12 @@ def build_private(owner, dest, day, files, intro, sources, module, *, show=None,
         else:
             body = f"%%writefile {filename}\n{source}"
         cells.append(cell(name, body))
+    variables = []
     for number, filename in sources.items():
-        cells.append(cell(f"input-{number}", f'day{number} = upstream("{number}", "{filename}")'))
-    inputs = ", ".join(f"day{number}" for number in sources)
+        variable = "day" + number.replace("-", "_")
+        variables.append(variable)
+        cells.append(cell(f"input-{number}", f'{variable} = upstream("{number}", "{filename}")'))
+    inputs = ", ".join(variables)
     run = dedent(f"""
         from src.{module} import prepare
         report = prepare({inputs}, Path("/kaggle/working/hm_day{day}"), verify_gpu=True)

@@ -12,6 +12,8 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 **Why R2?** The original L3 ordering fell short of the validation coverage target. After seeing that result, we compared three rules and [froze R2 before scoring Test](reports/day-19/decision.md). It protects up to two less popular items from each buyer's past purchases. On Test it retained 98.13% of B1's coverage while giving up 243 hits relative to unrestricted L3. [Read the Test decision and limitations](reports/day-19/test.md) or [check the saved results](reports/day-19/metrics.json).
 
+**Where did R2 miss?** For 29,028 of 43,631 misses, none of the buyer's purchases entered the 200 candidates. Yet for 1,794 of the 1,795 buyers matched only by bestsellers, the pool contained at least one purchase. See the [offline recommendation](reports/offline.md) and [30-case review against the full population](reports/day-20/analysis.md).
+
 ## Validation results
 
 **LambdaRank won all three validation weeks on MAP@12, but missed the coverage target.** Reordering B2’s 200 candidates raised mean MAP@12 by **13.85%** and gave about **22 more buyers per 1,000** a top-12 match. The winning model, L3, retained only **63.46% of B1’s catalog coverage** against a 95% minimum. [See the weekly scores, training cutoffs and runtime](reports/day-14/comparison.md).
@@ -460,4 +462,28 @@ After completion, retrieve the [validation aggregates](reports/day-19/coverage.j
 ```sh
 kaggle kernels output YOUR_USERNAME/hm-personalization-day-19 -p artifacts/day19 --file-pattern 'coverage[.]json$'
 python -m src.day19 --probe artifacts/day19/hm_day19/coverage.json
+```
+
+### Verify the Day 20 error analysis
+
+Check the [published counts](reports/day-20/errors.json) against the single reserved evaluation. Both commands use public aggregates and synthetic test cases. To regenerate the [paired comparison](reports/day-20/paired.png), install `requirements-eda.txt` and run `python -m src.error_plot`.
+
+```sh
+python -m src.error_report
+python -m unittest tests.test_day20 -v
+```
+
+The [private review notebook](scripts/build_day20_notebook.py) requires the existing Day 19 Test notebook output. It reads the saved scores, review lists and aggregate metrics without accessing transactions or model weights. Keep the 30 case notes on Kaggle. The public checks above work without private access.
+
+```sh
+python -m scripts.build_day20_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day20 --accelerator NvidiaTeslaT4 -t 900
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-20
+```
+
+After completion, download only the aggregate file and compare it with the published results.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-20 -p artifacts/day20 --file-pattern 'errors[.]json$'
+python -m src.error_report --input artifacts/day20/hm_day20/errors.json
 ```

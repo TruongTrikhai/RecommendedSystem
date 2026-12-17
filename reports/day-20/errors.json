@@ -1,0 +1,222 @@
+{
+  "source": "saved_day19_R2",
+  "source_sha256": "4678dc47eeea46c8da97b81dd12b09a367c50a4b4657b2489146a042f513c2d2",
+  "seed": 42,
+  "sample_per_source": 10,
+  "sample": {
+    "outside_pool": {
+      "buyers": 10,
+      "multi_item": 3,
+      "changed_sets": 9,
+      "b0_hit": 0,
+      "b1_hit": 0,
+      "b2_hit": 0,
+      "l_hit": 0
+    },
+    "below_display": {
+      "buyers": 10,
+      "multi_item": 6,
+      "changed_sets": 8,
+      "b0_hit": 1,
+      "b1_hit": 0,
+      "b2_hit": 0,
+      "l_hit": 0
+    },
+    "displaced": {
+      "buyers": 10,
+      "multi_item": 9,
+      "changed_sets": 10,
+      "b0_hit": 3,
+      "b1_hit": 3,
+      "b2_hit": 3,
+      "l_hit": 10
+    }
+  },
+  "overall": {
+    "buyers": 50517,
+    "r2_hit": 6886,
+    "vs_B0": {
+      "both_hit": 1533,
+      "gained": 5353,
+      "lost": 1795,
+      "both_miss": 41836
+    },
+    "vs_L": {
+      "both_hit": 6793,
+      "gained": 93,
+      "lost": 336,
+      "both_miss": 43295
+    },
+    "misses": {
+      "outside_pool": {
+        "buyers": 29028,
+        "multi_item": 17029,
+        "changed_sets": 22204,
+        "b0_hit": 1,
+        "b1_hit": 0,
+        "b2_hit": 0,
+        "l_hit": 0
+      },
+      "below_display": {
+        "buyers": 14267,
+        "multi_item": 11607,
+        "changed_sets": 10786,
+        "b0_hit": 1658,
+        "b1_hit": 930,
+        "b2_hit": 780,
+        "l_hit": 0
+      },
+      "displaced": {
+        "buyers": 336,
+        "multi_item": 275,
+        "changed_sets": 336,
+        "b0_hit": 136,
+        "b1_hit": 106,
+        "b2_hit": 83,
+        "l_hit": 336
+      }
+    }
+  },
+  "groups": {
+    "1-7": {
+      "buyers": 12670,
+      "r2_hit": 3385,
+      "vs_B0": {
+        "both_hit": 294,
+        "gained": 3091,
+        "lost": 477,
+        "both_miss": 8808
+      },
+      "vs_L": {
+        "both_hit": 3374,
+        "gained": 11,
+        "lost": 48,
+        "both_miss": 9237
+      },
+      "misses": {
+        "outside_pool": {
+          "buyers": 6164,
+          "multi_item": 3457,
+          "changed_sets": 3808,
+          "b0_hit": 1,
+          "b1_hit": 0,
+          "b2_hit": 0,
+          "l_hit": 0
+        },
+        "below_display": {
+          "buyers": 3073,
+          "multi_item": 2408,
+          "changed_sets": 1837,
+          "b0_hit": 471,
+          "b1_hit": 201,
+          "b2_hit": 158,
+          "l_hit": 0
+        },
+        "displaced": {
+          "buyers": 48,
+          "multi_item": 35,
+          "changed_sets": 48,
+          "b0_hit": 5,
+          "b1_hit": 14,
+          "b2_hit": 14,
+          "l_hit": 48
+        }
+      }
+    },
+    "8-30": {
+      "buyers": 19416,
+      "r2_hit": 2225,
+      "vs_B0": {
+        "both_hit": 590,
+        "gained": 1635,
+        "lost": 702,
+        "both_miss": 16489
+      },
+      "vs_L": {
+        "both_hit": 2189,
+        "gained": 36,
+        "lost": 136,
+        "both_miss": 17055
+      },
+      "misses": {
+        "outside_pool": {
+          "buyers": 11297,
+          "multi_item": 6606,
+          "changed_sets": 8050,
+          "b0_hit": 0,
+          "b1_hit": 0,
+          "b2_hit": 0,
+          "l_hit": 0
+        },
+        "below_display": {
+          "buyers": 5758,
+          "multi_item": 4732,
+          "changed_sets": 4087,
+          "b0_hit": 673,
+          "b1_hit": 351,
+          "b2_hit": 301,
+          "l_hit": 0
+        },
+        "displaced": {
+          "buyers": 136,
+          "multi_item": 109,
+          "changed_sets": 136,
+          "b0_hit": 29,
+          "b1_hit": 41,
+          "b2_hit": 42,
+          "l_hit": 136
+        }
+      }
+    },
+    "31-90": {
+      "buyers": 18431,
+      "r2_hit": 1276,
+      "vs_B0": {
+        "both_hit": 649,
+        "gained": 627,
+        "lost": 616,
+        "both_miss": 16539
+      },
+      "vs_L": {
+        "both_hit": 1230,
+        "gained": 46,
+        "lost": 152,
+        "both_miss": 17003
+      },
+      "misses": {
+        "outside_pool": {
+          "buyers": 11567,
+          "multi_item": 6966,
+          "changed_sets": 10346,
+          "b0_hit": 0,
+          "b1_hit": 0,
+          "b2_hit": 0,
+          "l_hit": 0
+        },
+        "below_display": {
+          "buyers": 5436,
+          "multi_item": 4467,
+          "changed_sets": 4862,
+          "b0_hit": 514,
+          "b1_hit": 378,
+          "b2_hit": 321,
+          "l_hit": 0
+        },
+        "displaced": {
+          "buyers": 152,
+          "multi_item": 131,
+          "changed_sets": 152,
+          "b0_hit": 102,
+          "b1_hit": 51,
+          "b2_hit": 27,
+          "l_hit": 152
+        }
+      }
+    }
+  },
+  "gpu_check": {
+    "device": "Tesla T4",
+    "buyers": 50517,
+    "cells": 24
+  }
+}

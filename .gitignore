@@ -42,6 +42,8 @@ hm_day17/
 hm_day18/
 hm_day19/
 hm_day19-test/
+hm_day20/
+case_review.md
 *.pem
 .venv/
 __pycache__/
