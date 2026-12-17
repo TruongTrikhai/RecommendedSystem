@@ -43,3 +43,7 @@ quotas = [
     {variants = 15, age = 10},
     {variants = 5, age = 35},
 ]
+
+[candidate_week]
+pool = "B2"  # Day 11 decision, checked against reports/day-11/retrieval.json
+buyers_per_batch = 2048

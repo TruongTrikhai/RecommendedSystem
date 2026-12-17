@@ -53,9 +53,11 @@ Recent shoppers often returned to buy something different. In the four training 
 
 **Ranking metrics.** The [weekly evaluator](src/metrics.py) scores any ordered list against the same eligible cohort and catalog. The [Day 7 hand calculation](reports/day-07/metrics.md) shows how reordering a fixed set of candidates can improve MAP@12 while HitRate@12 and Recall@200 stay unchanged. All ranking examples use synthetic purchases.
 
+**Ranking features.** The [Day 12 report](reports/day-12/candidate_week.md) documents 11 features across 79,106,600 B2 candidates in 198 private Parquet files. For training, 83,583 buyer–weeks contain both purchased and unpurchased candidates. For scoring, keep every validation buyer–week, including the 99,284 with no match. Even perfect ordering of B2 would cap mean weekly HitRate@12 at **41.24%**.
+
 ## Run the example
 
-From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The data preparation tests create synthetic inputs in temporary directories and run DuckDB locally. They require no GPU or Kaggle account.
+From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The data preparation tests create synthetic inputs in temporary directories and run DuckDB and NumPy locally. They require no GPU or Kaggle account.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -254,3 +256,21 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-11 -p artifacts/day11
 ```
 
 Compare `artifacts/day11/hm_day11/retrieval.json` with the [published results](reports/day-11/retrieval.json). Install `requirements-eda.txt` and run `python -m src.retrieval_plot` to regenerate the figure. Run `python -m unittest discover -s tests -p test_day11.py -v` to check the selected pool, source counts and agreement with Day 9.
+
+### Reproduce Day 12 on Kaggle
+
+Use the same private Day 2 and Day 4 outputs as Day 11. The [builder](scripts/build_day12_notebook.py) bundles the B2 source code, [historical aggregates](sql/07_candidate_features.sql) and [feature construction](src/candidate_features.py). The two inputs must belong to the same Kaggle account. Keep the Parquet files in the private notebook.
+
+```sh
+python -m scripts.build_day12_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day12 --accelerator NvidiaTeslaT4 -t 2700
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-12
+```
+
+After completion, download the aggregate audit only.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-12 -p artifacts/day12 --file-pattern 'candidate_audit[.]json$'
+```
+
+Compare `artifacts/day12/hm_day12/candidate_audit.json` with the [published counts](reports/day-12/candidate_audit.json). Runtime and compressed size can vary. Run `python -m unittest discover -s tests -p test_day12.py -v` for the feature and leakage checks. Install `requirements-eda.txt` and run `python -m src.candidate_plot` to redraw the [weekly match chart](reports/day-12/candidate_matches.png).

@@ -1,2 +1,3 @@
 # Match the DuckDB version used for the private Day 2 Kaggle run.
 duckdb==1.3.2
+numpy>=1.26,<3

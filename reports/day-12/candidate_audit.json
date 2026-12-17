@@ -1,0 +1,301 @@
+{
+  "duckdb": "1.3.2",
+  "numpy": "2.1.3",
+  "settings": {
+    "pool": "B2",
+    "buyers_per_batch": 2048
+  },
+  "features": [
+    "repeat_rank",
+    "popular_rank",
+    "copurchase_rank",
+    "buyer_days_90d",
+    "buyer_recency_days",
+    "pair_days_90d",
+    "pair_recency_days",
+    "buyers_7d",
+    "buyers_90d",
+    "item_recency_days",
+    "price_gap"
+  ],
+  "weeks": [
+    {
+      "week_start": "2020-07-29",
+      "split": "train",
+      "buyers": 61477,
+      "parts": 31,
+      "bytes": 78223407,
+      "rows": 12295400,
+      "positive_rows": 31236,
+      "repeat_rows": 684742,
+      "purchase_labels": 212783,
+      "candidate_range": [
+        200,
+        200
+      ],
+      "zero_hit_groups": 39445,
+      "mixed_groups": 22032,
+      "all_positive_groups": 0,
+      "B2": {
+        "eligible": 536292,
+        "buyers": 61477,
+        "purchase_rate": 0.11463344595854497,
+        "MAP@12": 0.02387348153246019,
+        "Recall@200": 0.17053567960475746,
+        "HitRate@12": 0.10425037005709452,
+        "catalog_size": 40662,
+        "distinct_shown": 27206,
+        "coverage": 0.669076779302543,
+        "shown_slots": 737724,
+        "repeat_slots": 462898,
+        "repeat_share": 0.6274677250570674
+      },
+      "gpu_check": {
+        "device": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "verified_buyers": 61477
+      },
+      "seconds": 80.23
+    },
+    {
+      "week_start": "2020-08-05",
+      "split": "train",
+      "buyers": 55935,
+      "parts": 28,
+      "bytes": 71890940,
+      "rows": 11187000,
+      "positive_rows": 31929,
+      "repeat_rows": 648255,
+      "purchase_labels": 192247,
+      "candidate_range": [
+        200,
+        200
+      ],
+      "zero_hit_groups": 34238,
+      "mixed_groups": 21697,
+      "all_positive_groups": 0,
+      "B2": {
+        "eligible": 542598,
+        "buyers": 55935,
+        "purchase_rate": 0.10308736854909159,
+        "MAP@12": 0.025877731436258274,
+        "Recall@200": 0.1872763692439242,
+        "HitRate@12": 0.10494323768660052,
+        "catalog_size": 41193,
+        "distinct_shown": 27091,
+        "coverage": 0.6576602820867623,
+        "shown_slots": 671220,
+        "repeat_slots": 427898,
+        "repeat_share": 0.6374929233336313
+      },
+      "gpu_check": {
+        "device": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "verified_buyers": 55935
+      },
+      "seconds": 75.12
+    },
+    {
+      "week_start": "2020-08-12",
+      "split": "train",
+      "buyers": 54530,
+      "parts": 27,
+      "bytes": 69862339,
+      "rows": 10906000,
+      "positive_rows": 29237,
+      "repeat_rows": 646430,
+      "purchase_labels": 181443,
+      "candidate_range": [
+        200,
+        200
+      ],
+      "zero_hit_groups": 35232,
+      "mixed_groups": 19298,
+      "all_positive_groups": 0,
+      "B2": {
+        "eligible": 545390,
+        "buyers": 54530,
+        "purchase_rate": 0.09998349804726893,
+        "MAP@12": 0.027893343118378607,
+        "Recall@200": 0.17659060628796627,
+        "HitRate@12": 0.10718870346598203,
+        "catalog_size": 41468,
+        "distinct_shown": 26846,
+        "coverage": 0.6473907591395776,
+        "shown_slots": 654360,
+        "repeat_slots": 420422,
+        "repeat_share": 0.6424934286936854
+      },
+      "gpu_check": {
+        "device": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "verified_buyers": 54530
+      },
+      "seconds": 74.32
+    },
+    {
+      "week_start": "2020-08-19",
+      "split": "train",
+      "buyers": 54595,
+      "parts": 27,
+      "bytes": 69863562,
+      "rows": 10919000,
+      "positive_rows": 29998,
+      "repeat_rows": 636645,
+      "purchase_labels": 174287,
+      "candidate_range": [
+        200,
+        200
+      ],
+      "zero_hit_groups": 34039,
+      "mixed_groups": 20556,
+      "all_positive_groups": 0,
+      "B2": {
+        "eligible": 543310,
+        "buyers": 54595,
+        "purchase_rate": 0.10048591043787157,
+        "MAP@12": 0.026532998061954548,
+        "Recall@200": 0.19026410683208578,
+        "HitRate@12": 0.10865463870317794,
+        "catalog_size": 41749,
+        "distinct_shown": 26850,
+        "coverage": 0.6431291767467484,
+        "shown_slots": 655140,
+        "repeat_slots": 415068,
+        "repeat_share": 0.633556186463962
+      },
+      "gpu_check": {
+        "device": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "verified_buyers": 54595
+      },
+      "seconds": 73.34
+    },
+    {
+      "week_start": "2020-08-26",
+      "split": "validation",
+      "buyers": 59580,
+      "parts": 30,
+      "bytes": 74735345,
+      "rows": 11916000,
+      "positive_rows": 35876,
+      "repeat_rows": 666697,
+      "purchase_labels": 189345,
+      "candidate_range": [
+        200,
+        200
+      ],
+      "zero_hit_groups": 35071,
+      "mixed_groups": 24509,
+      "all_positive_groups": 0,
+      "B2": {
+        "eligible": 538096,
+        "buyers": 59580,
+        "purchase_rate": 0.11072373702833695,
+        "MAP@12": 0.024569572565790954,
+        "Recall@200": 0.2132566058150368,
+        "HitRate@12": 0.09535078885532058,
+        "catalog_size": 42140,
+        "distinct_shown": 27578,
+        "coverage": 0.654437588989084,
+        "shown_slots": 714960,
+        "repeat_slots": 444408,
+        "repeat_share": 0.6215844243034575
+      },
+      "gpu_check": {
+        "device": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "verified_buyers": 59580
+      },
+      "seconds": 75.73
+    },
+    {
+      "week_start": "2020-09-02",
+      "split": "validation",
+      "buyers": 56032,
+      "parts": 28,
+      "bytes": 71415008,
+      "rows": 11206400,
+      "positive_rows": 34773,
+      "repeat_rows": 623475,
+      "purchase_labels": 176328,
+      "candidate_range": [
+        200,
+        200
+      ],
+      "zero_hit_groups": 32491,
+      "mixed_groups": 23541,
+      "all_positive_groups": 0,
+      "B2": {
+        "eligible": 537243,
+        "buyers": 56032,
+        "purchase_rate": 0.10429544917290685,
+        "MAP@12": 0.028729320711774916,
+        "Recall@200": 0.22402668267900577,
+        "HitRate@12": 0.10638563677898344,
+        "catalog_size": 42356,
+        "distinct_shown": 27567,
+        "coverage": 0.6508404948531495,
+        "shown_slots": 672384,
+        "repeat_slots": 415838,
+        "repeat_share": 0.6184531458214354
+      },
+      "gpu_check": {
+        "device": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "verified_buyers": 56032
+      },
+      "seconds": 74.6
+    },
+    {
+      "week_start": "2020-09-09",
+      "split": "validation",
+      "buyers": 53384,
+      "parts": 27,
+      "bytes": 68575812,
+      "rows": 10676800,
+      "positive_rows": 32210,
+      "repeat_rows": 602252,
+      "purchase_labels": 168706,
+      "candidate_range": [
+        200,
+        200
+      ],
+      "zero_hit_groups": 31722,
+      "mixed_groups": 21662,
+      "all_positive_groups": 0,
+      "B2": {
+        "eligible": 537556,
+        "buyers": 53384,
+        "purchase_rate": 0.09930872318418918,
+        "MAP@12": 0.031776225230029036,
+        "Recall@200": 0.21295094023360542,
+        "HitRate@12": 0.11136295519256706,
+        "catalog_size": 42597,
+        "distinct_shown": 27343,
+        "coverage": 0.6418996642956076,
+        "shown_slots": 640608,
+        "repeat_slots": 398013,
+        "repeat_share": 0.6213050726809531
+      },
+      "gpu_check": {
+        "device": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "verified_buyers": 53384
+      },
+      "seconds": 72.42
+    }
+  ],
+  "totals": {
+    "buyers": 395533,
+    "parts": 198,
+    "bytes": 504566413,
+    "rows": 79106600,
+    "purchase_labels": 1295139,
+    "positive_rows": 225259,
+    "repeat_rows": 4508496,
+    "mixed_groups": 153295,
+    "zero_hit_groups": 242238,
+    "all_positive_groups": 0
+  }
+}
