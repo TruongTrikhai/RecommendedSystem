@@ -22,7 +22,8 @@ Keep the inputs private. The output contains aggregate scores only.
 """)
 
 
-def build_validation(owner, dest, day, files, intro, *, show=None, with_candidates=False):
+def build_validation(owner, dest, day, files, intro, *, show=None, with_candidates=False,
+                     with_ranker=False):
     cells = [
         cell("intro", intro, "markdown"),
         cell("setup", dedent("""
@@ -62,10 +63,14 @@ def build_validation(owner, dest, day, files, intro, *, show=None, with_candidat
         cells.append(cell(name, f"%%writefile {filename}\n{source}"))
     sources = ["02", "04"]
     inputs = "day02, day04"
-    if with_candidates:
+    if with_candidates or with_ranker:
         sources.append("12")
         inputs += ", day12"
         cells.append(cell("candidates", 'day12 = upstream("12", "candidate_audit.json")'))
+    if with_ranker:
+        sources.append("13")
+        inputs += ", day13"
+        cells.append(cell("ranker", 'day13 = upstream("13", "ranker.txt")'))
     run = dedent(f"""
         from src.day{day} import prepare
         report = prepare({inputs}, Path("/kaggle/working/hm_day{day}"), verify_gpu=True)

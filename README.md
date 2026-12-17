@@ -6,23 +6,26 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 ## Validation results
 
-**B2 beat the first LambdaRank model on MAP@12 in all three weeks.** With identical candidates, the model improved top-12 matches by 19.9 per 1,000 buyers who had shopped in the last week. Both older groups lost matches. Mean catalog coverage fell from 64.91% to 39.46%. [See who gained and lost a match](reports/day-13/lambdarank.md#who-gained-or-lost-a-match).
+**LambdaRank won all three validation weeks on MAP@12, but missed the coverage target.** Reordering B2’s 200 candidates raised mean MAP@12 by **13.85%** and gave about **22 more buyers per 1,000** a top-12 match. The winning model, L3, retained only **63.46% of B1’s catalog coverage** against a 95% minimum. The reserved week remains closed. [See the weekly scores, training cutoffs and runtime](reports/day-14/comparison.md).
 
-**Keep B2 for the ranking experiment.** Adding product variants and age-group bestsellers (C3) improved Recall@200 in all three weeks. Its mean gain of 0.559 percentage points fell short of the one-point threshold. C3 recovered 13,963 purchases that B2 missed, but displaced 12,411 matches. [See the quota selection, weekly recall and source breakdown](reports/day-11/retrieval.md).
+| Method | MAP@12 | HitRate@12 | Recall@200 | Catalog coverage |
+| --- | ---: | ---: | ---: | ---: |
+| B0 · Bestsellers | 0.00696 | 6.13% | 17.31% | 0.03% |
+| B1 · Past purchases first | 0.02767 | 10.17% | 20.37% | 64.52% |
+| B2 · Add co-purchases | 0.02836 | 10.44% | 21.67% | **64.91%** |
+| L · LambdaRank on B2 (L3) | **0.03229** | **12.60%** | 21.67% | 40.94% |
 
-Adding same-day co-purchases to the purchase-history rule improved **Recall@200 from 20.37% to 21.67%**. At the same 200-item limit, B2 recovered 13,201 purchases and displaced 8,682. The 31–90 day group lost 436 matches on balance. [Review the trade-off by week and recency](reports/day-09/copurchases.md).
+Scores average the same three validation weeks equally. We selected L3 using these weeks, so its advantage needs independent confirmation. L3 beat B0 on HitRate@12 in every recency group on average. No group triggered the fallback. The [decision protocol](reports/day-01/brief.md#decision-protocol) records the changes made after the initial validation results and before Test.
 
-| Method | MAP@12 | HitRate@12 | Recall@200 |
-| --- | ---: | ---: | ---: |
-| B0 · Bestsellers | 0.00696 | 6.13% | 17.31% |
-| B1 · Past purchases first | 0.02767 | 10.17% | 20.37% |
-| B2 · Add co-purchases | **0.02836** | **10.44%** | 21.67% |
-| C3 · Add variants and age-group bestsellers | **0.02836** | **10.44%** | **22.23%** |
-| L · LambdaRank on B2, first configuration | 0.02670 | 10.32% | 21.67% |
+### What changed across experiments?
 
-Scores average three validation weeks equally. C3 replaces items at the tail of B2, leaving the top 12 unchanged. The [decision protocol](reports/day-01/brief.md#decision-protocol) records the changes made after the initial validation results and before Test.
+**Training cutoff.** The [first LambdaRank trial](reports/day-13/lambdarank.md) lost to B2 every week. We kept it as L1, tested two other training cutoffs and selected a single model by mean MAP@12. [Compare all three trials](reports/day-14/weekly_map.png).
 
-**The fallback missed the coverage target.** Using B0 for the 31–90 day group and B2 elsewhere raised offline HitRate@12 from 10.44% to 10.95%. The mixed lists retained only 91.44% of B1's catalog coverage against a 95% minimum. [See the exploratory replay](reports/day-09/copurchases.md#replaying-the-fallback). The final policy is still open.
+**Candidate selection.** Adding product variants and age-group bestsellers (C3) improved mean Recall@200 to 22.23%. Its gain of 0.559 percentage points fell short of the one-point threshold. C3 recovered 13,963 purchases that B2 missed, but displaced 12,411 matches. [See why we kept B2](reports/day-11/retrieval.md).
+
+**Co-purchases.** Adding same-day co-purchases raised Recall@200 from 20.37% to 21.67%. B2 recovered 13,201 purchases and displaced 8,682 at the same 200-item limit. The 31–90 day group lost 436 matches on balance. [Review the trade-off by week and recency](reports/day-09/copurchases.md).
+
+**Earlier fallback experiment.** Using B0 for the 31–90 day group and B2 elsewhere raised HitRate@12 from 10.44% to 10.95%. The mixed lists retained 91.44% of B1's coverage. [See the exploratory replay](reports/day-09/copurchases.md#replaying-the-fallback).
 
 **Independent check.** For September 9–15, a separate Python implementation reproduced all 1,612,668 ordered lists and 160,152 buyer–method score sets. That week, **25.88% of buyers** had no purchases in the previous 90 days and fell outside the personalized comparison. [Review the audit, denominators and memory use](reports/day-10/audit.md).
 
@@ -297,3 +300,21 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-13 -p artifacts/day13
 Compare `artifacts/day13/hm_day13/ranker_audit.json` with the [published audit](reports/day-13/ranker_audit.json). Check the recorded LightGBM version and device before comparing results. The notebook requests the OpenCL GPU learner and records a CPU fallback if that backend is unavailable. CUDA is required for stable sorting and independent score checks in either case. Run `python -m unittest discover -s tests -p test_day13.py -v` for the group, scoring and leakage tests.
 
 The [Day 13 report](reports/day-13/lambdarank.md) includes the weekly scores, training population and runtime. Install `requirements-eda.txt` and run `python -m src.ranker_plot` to regenerate the [paired match chart](reports/day-13/paired_hits.png).
+
+### Reproduce Day 14 on Kaggle
+
+Run Days 2, 4, 12 and 13 under one account. The [Day 14 builder](scripts/build_day14_notebook.py) attaches those private outputs, including the saved Day 13 model. Keep the same LightGBM version and the original `[ranker]` settings. The [comparison](src/day14.py) replays L1 and fits L2 and L3 on the same training rows. Only `lambdarank_truncation_level` changes between trials. The [configuration](config.toml) records the two new levels and trial order.
+
+```sh
+python -m scripts.build_day14_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day14 --accelerator NvidiaTeslaT4 -t 3600
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-14
+```
+
+Keep `L2.txt` and `L3.txt` private. After completion, download the aggregate results only.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-14 -p artifacts/day14 --file-pattern 'validation_comparison[.]json$'
+```
+
+Compare `artifacts/day14/hm_day14/validation_comparison.json` with the [published scores and timings](reports/day-14/validation_comparison.json). Compare the three weekly scores before using the mean. GPU training and elapsed time can vary across runs. Run `python -m unittest discover -s tests -p test_day14.py -v` for the selection and replay checks. Install `requirements-eda.txt` and run `python -m src.model_comparison_plot` to redraw the [weekly chart](reports/day-14/weekly_map.png).

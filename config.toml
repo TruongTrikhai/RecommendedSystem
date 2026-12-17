@@ -58,3 +58,8 @@ max_bin = 63
 lambdarank_truncation_level = 15
 seed = 42
 num_threads = 2
+
+# Day 14. Replay L1 from [ranker], then vary only the truncation level.
+# Earlier trials win exact ties in unrounded mean weekly MAP@12.
+[ranker_search]
+additional_truncation_levels = [3, 200]

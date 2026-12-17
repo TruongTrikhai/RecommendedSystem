@@ -36,8 +36,17 @@ def check_manifest(root, config):
 def fit_once(db, root, weeks, config, path, *, verify_gpu):
     start = perf_counter()
     x, y, group, stats = training_data(db, root, weeks, config)
-    loaded = perf_counter()
-    model, params, fallback = fit(x, y, group, config["ranker"], gpu=verify_gpu)
+    elapsed = perf_counter() - start
+    model, training = fit_saved(x, y, group, config["ranker"], path, verify_gpu=verify_gpu)
+    training.update(weeks=stats, groups=len(group), rows=len(y), positive_rows=int(y.sum()),
+                    load_seconds=round(elapsed, 2))
+    return model, training
+
+
+def fit_saved(x, y, group, settings, path, *, verify_gpu):
+    """Fit and reload one model while allowing trials to share the same training arrays."""
+    start = perf_counter()
+    model, params, fallback = fit(x, y, group, settings, gpu=verify_gpu)
     trained = perf_counter()
     if model.feature_name() != list(FEATURES) or model.current_iteration() < 1:
         raise ValueError("Unexpected ranker schema or iteration count")
@@ -49,10 +58,9 @@ def fit_once(db, root, weeks, config, path, *, verify_gpu):
                           restored.predict(probe, num_threads=threads)):
         raise ValueError("Reloaded ranker disagrees with fitted ranker")
     training = {
-        "weeks": stats, "groups": len(group), "rows": len(y), "positive_rows": int(y.sum()),
         "parameters": params, "gpu_fallback": fallback,
-        "requested_rounds": config["ranker"]["rounds"], "trees": model.current_iteration(),
-        "load_seconds": round(loaded - start, 2), "fit_seconds": round(trained - loaded, 2),
+        "requested_rounds": settings["rounds"], "trees": model.current_iteration(),
+        "fit_seconds": round(trained - start, 2),
     }
     print("Fit", params["device_type"], training["trees"], training["fit_seconds"], flush=True)
     return restored, training
