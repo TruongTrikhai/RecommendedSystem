@@ -25,7 +25,7 @@ def hybrid_rankings(users, recency, baseline, challenger, fallback):
             for u in users}
 
 
-def checked_labels(db, cutoff, recency):
+def checked_labels(db, cutoff, recency, *, split="validation"):
     """Check the full history cohort and every buyer's distinct item count against Day 4."""
     labels = dict(db.execute("""
         SELECT customer_id, list(article_id)
@@ -33,8 +33,8 @@ def checked_labels(db, cutoff, recency):
     """, [cutoff]).fetchall())
     rows = db.execute("""
         SELECT customer_id, recency_days, items_7d, bought_7d
-        FROM weekly_outcomes WHERE split = 'validation' AND week_start = ?
-    """, [cutoff])
+        FROM weekly_outcomes WHERE split = ? AND week_start = ?
+    """, [split, cutoff])
     seen = set()
     while batch := rows.fetchmany(8192):
         for user, days, n, bought in batch:

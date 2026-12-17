@@ -6,15 +6,18 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 ## Validation results
 
+**Keep B2 for the ranking experiment.** Adding product variants and age-group bestsellers (C3) improved Recall@200 in all three weeks. Its mean gain of 0.559 percentage points fell short of the one-point threshold. C3 recovered 13,963 purchases that B2 missed, but displaced 12,411 matches. [See the quota selection, weekly recall and source breakdown](reports/day-11/retrieval.md).
+
 Adding same-day co-purchases to the purchase-history rule improved **Recall@200 from 20.37% to 21.67%**. At the same 200-item limit, B2 recovered 13,201 purchases and displaced 8,682. The 31–90 day group lost 436 matches on balance. [Review the trade-off by week and recency](reports/day-09/copurchases.md).
 
 | Method | MAP@12 | HitRate@12 | Recall@200 |
 | --- | ---: | ---: | ---: |
 | B0 · Bestsellers | 0.00696 | 6.13% | 17.31% |
 | B1 · Past purchases first | 0.02767 | 10.17% | 20.37% |
-| B2 · Add co-purchases | **0.02836** | **10.44%** | **21.67%** |
+| B2 · Add co-purchases | **0.02836** | **10.44%** | 21.67% |
+| C3 · Add variants and age-group bestsellers | **0.02836** | **10.44%** | **22.23%** |
 
-Scores average three validation weeks equally. Compare B2 with an expanded candidate source (C3) before training the ranker. The [decision protocol](reports/day-01/brief.md#decision-protocol) records the changes made after validation and before Test.
+Scores average three validation weeks equally. C3 replaces items at the tail of B2, leaving the top 12 unchanged. The [decision protocol](reports/day-01/brief.md#decision-protocol) records the changes made after the initial validation results and before Test.
 
 **The fallback missed the coverage target.** Using B0 for the 31–90 day group and B2 elsewhere raised offline HitRate@12 from 10.44% to 10.95%. The mixed lists retained only 91.44% of B1's catalog coverage against a 95% minimum. [See the exploratory replay](reports/day-09/copurchases.md#replaying-the-fallback). The final policy is still open.
 
@@ -72,8 +75,8 @@ The Day 7 example moves one purchased item from rank 13 to rank 2 for a single s
 | B0 · Popularity | How far can the same 12 bestsellers take us? Rank items by distinct buyers over the previous seven days. |
 | B1 · Repeat purchases | Prioritize recently purchased items and fill remaining slots with bestsellers. |
 | B2 · Co-purchases | Add items that other shoppers bought together on the same day. Keep up to 200 unique candidates. |
-| C3 · Expanded pool | Add variants sharing a product code and seven-day bestsellers by age group. Fix source quotas on training data within 200 slots. |
-| L · Learned ranking | Reorder the selected B2 or C3 candidates with LightGBM LambdaRank. Compare against the rule on the identical pool. |
+| C3 · Expanded pool | Add up to five variants sharing a product code and 35 seven-day bestsellers by age group. Four training weeks determined these limits. |
+| L · Learned ranking | Reorder the selected B2 candidates with LightGBM LambdaRank. Compare against the rule on the identical pool. |
 
 Promote C3 only with a mean Recall@200 gain of at least one percentage point over B2 and a strict gain in at least two of three validation weeks. Select B1, B2 or L by mean weekly MAP@12. Use B0 for any recency group losing more than 0.5 percentage points of HitRate@12 versus B0. Recompute the resulting policy H's overall scores and catalog coverage before freezing it. The primary reserved comparison is H versus B0.
 
@@ -233,3 +236,21 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-10 -p artifacts/day10
 ```
 
 To check the published totals and run the synthetic tests locally, install `requirements.txt` and run `python -m unittest discover -s tests -p test_day10.py -v`.
+
+### Reproduce Day 11 on Kaggle
+
+Attach the private outputs of Days 2 and 4 through the builder. Day 4 must include the four training weeks starting July 29 through August 19. The [retrieval experiment](src/day11.py) uses all four to pick one pair of source limits, then scores the same eligible buyers as Day 9. The historical catalog and popularity counts include all qualifying shoppers.
+
+```sh
+python -m scripts.build_day11_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day11 --accelerator NvidiaTeslaT4 -t 2200
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-11
+```
+
+After completion, download only the aggregate report. DuckDB and Python build candidates. PyTorch on CUDA verifies both lists' AP, hit and recall for each validation buyer.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-11 -p artifacts/day11 --file-pattern 'retrieval[.]json$'
+```
+
+Compare `artifacts/day11/hm_day11/retrieval.json` with the [published results](reports/day-11/retrieval.json). Install `requirements-eda.txt` and run `python -m src.retrieval_plot` to regenerate the figure. Run `python -m unittest discover -s tests -p test_day11.py -v` to check the selected pool, source counts and agreement with Day 9.

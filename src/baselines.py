@@ -13,8 +13,8 @@ def repeat_first(previous, popular, k):
     return (previous + [item for item in popular if item not in seen])[:k]
 
 
-def build_lists(db, cutoff, config):
-    """Freeze the cohort and both lists before looking up the week's labels."""
+def build_history(db, cutoff, config):
+    """Freeze the full cohort, ordered purchases and bestsellers before scoring."""
     start, _, _ = window(cutoff, config["calendar"])
     ranking = config["ranking"]
     k = ranking["candidate_k"]
@@ -47,6 +47,13 @@ def build_lists(db, cutoff, config):
                 recency[user] = days
             history[user].append(item)
     db.execute("DROP TABLE prior")
+    return history, recency, popular
+
+
+def build_lists(db, cutoff, config):
+    """Freeze the cohort and both lists before looking up the week's labels."""
+    history, recency, popular = build_history(db, cutoff, config)
+    k = config["ranking"]["candidate_k"]
     return history, recency, {
         "B0": dict.fromkeys(history, popular),
         "B1": {u: repeat_first(items, popular, k) for u, items in history.items()},

@@ -1,0 +1,639 @@
+{
+  "duckdb": "1.3.2",
+  "training": {
+    "grid": [
+      {
+        "variants": 5,
+        "age": 10
+      },
+      {
+        "variants": 15,
+        "age": 10
+      },
+      {
+        "variants": 5,
+        "age": 35
+      }
+    ],
+    "weeks": [
+      {
+        "week_start": "2020-07-29",
+        "buyers": 61477,
+        "recalls": [
+          0.17525910142013182,
+          0.1751249258989823,
+          0.1777123120184425
+        ]
+      },
+      {
+        "week_start": "2020-08-05",
+        "buyers": 55935,
+        "recalls": [
+          0.19185482574208834,
+          0.19066649542972935,
+          0.19317989294552987
+        ]
+      },
+      {
+        "week_start": "2020-08-12",
+        "buyers": 54530,
+        "recalls": [
+          0.18116850913857988,
+          0.18048455424910384,
+          0.1830827410306601
+        ]
+      },
+      {
+        "week_start": "2020-08-19",
+        "buyers": 54595,
+        "recalls": [
+          0.19540685651127587,
+          0.1948917357137562,
+          0.19920593035946874
+        ]
+      }
+    ],
+    "mean_recalls": [
+      0.185922323203019,
+      0.18529192782289292,
+      0.1882952190885253
+    ],
+    "quota": {
+      "variants": 5,
+      "age": 35
+    }
+  },
+  "weeks": [
+    {
+      "week_start": "2020-08-26",
+      "overall": {
+        "B2": {
+          "eligible": 538096,
+          "buyers": 59580,
+          "purchase_rate": 0.11072373702833695,
+          "MAP@12": 0.024569572565790954,
+          "Recall@200": 0.2132566058150368,
+          "HitRate@12": 0.09535078885532058,
+          "catalog_size": 42140,
+          "distinct_shown": 27578,
+          "coverage": 0.654437588989084,
+          "shown_slots": 714960,
+          "repeat_slots": 444408,
+          "repeat_share": 0.6215844243034575
+        },
+        "C3": {
+          "eligible": 538096,
+          "buyers": 59580,
+          "purchase_rate": 0.11072373702833695,
+          "MAP@12": 0.024569572565790954,
+          "Recall@200": 0.2180776923596792,
+          "HitRate@12": 0.09535078885532058,
+          "catalog_size": 42140,
+          "distinct_shown": 27578,
+          "coverage": 0.654437588989084,
+          "shown_slots": 714960,
+          "repeat_slots": 444408,
+          "repeat_share": 0.6215844243034575
+        },
+        "delta": {
+          "MAP@12": 0.0,
+          "HitRate@12": 0.0,
+          "Recall@200": 0.004821086544642389
+        },
+        "buyers": 59580,
+        "gained_hits": 0,
+        "lost_hits": 0,
+        "items": {
+          "labels": 189345,
+          "kept": 31539,
+          "gained": {
+            "variants": 587,
+            "age": 4245
+          },
+          "lost": 4337,
+          "neither": 148637,
+          "net": 495,
+          "added_slots": {
+            "variants": 237634,
+            "age": 2078233
+          }
+        }
+      },
+      "segments": {
+        "1-7": {
+          "B2": {
+            "MAP@12": 0.06953112001428263,
+            "HitRate@12": 0.21005959137343927,
+            "Recall@200": 0.284090050429494
+          },
+          "C3": {
+            "MAP@12": 0.06953112001428263,
+            "HitRate@12": 0.21005959137343927,
+            "Recall@200": 0.2930292676347388
+          },
+          "delta": {
+            "MAP@12": 0.0,
+            "HitRate@12": 0.0,
+            "Recall@200": 0.00893921720524482
+          },
+          "buyers": 14096,
+          "gained_hits": 0,
+          "lost_hits": 0,
+          "items": {
+            "labels": 43552,
+            "kept": 9591,
+            "gained": {
+              "variants": 234,
+              "age": 767
+            },
+            "lost": 798,
+            "neither": 32162,
+            "net": 203,
+            "added_slots": {
+              "variants": 56990,
+              "age": 491656
+            }
+          }
+        },
+        "8-30": {
+          "B2": {
+            "MAP@12": 0.014393885486019347,
+            "HitRate@12": 0.07231119239862605,
+            "Recall@200": 0.1985653041762748
+          },
+          "C3": {
+            "MAP@12": 0.014393885486019347,
+            "HitRate@12": 0.07231119239862605,
+            "Recall@200": 0.2028481653769214
+          },
+          "delta": {
+            "MAP@12": 0.0,
+            "HitRate@12": 0.0,
+            "Recall@200": 0.004282861200646609
+          },
+          "buyers": 22417,
+          "gained_hits": 0,
+          "lost_hits": 0,
+          "items": {
+            "labels": 71033,
+            "kept": 11197,
+            "gained": {
+              "variants": 214,
+              "age": 1645
+            },
+            "lost": 1639,
+            "neither": 56338,
+            "net": 220,
+            "added_slots": {
+              "variants": 91433,
+              "age": 782452
+            }
+          }
+        },
+        "31-90": {
+          "B2": {
+            "MAP@12": 0.006982994529345016,
+            "HitRate@12": 0.047643820176009016,
+            "Recall@200": 0.18424835478762705
+          },
+          "C3": {
+            "MAP@12": 0.006982994529345016,
+            "HitRate@12": 0.047643820176009016,
+            "Recall@200": 0.18707595400164567
+          },
+          "delta": {
+            "MAP@12": 0.0,
+            "HitRate@12": 0.0,
+            "Recall@200": 0.0028275992140186224
+          },
+          "buyers": 23067,
+          "gained_hits": 0,
+          "lost_hits": 0,
+          "items": {
+            "labels": 74760,
+            "kept": 10751,
+            "gained": {
+              "variants": 139,
+              "age": 1833
+            },
+            "lost": 1900,
+            "neither": 60137,
+            "net": 72,
+            "added_slots": {
+              "variants": 89211,
+              "age": 804125
+            }
+          }
+        }
+      },
+      "buyers_without_age": 189,
+      "candidate_range": {
+        "B2": [
+          200,
+          200
+        ],
+        "C3": [
+          200,
+          200
+        ]
+      },
+      "gpu_check": {
+        "B2": {
+          "device": "Tesla T4",
+          "torch": "2.11.0+cu130",
+          "verified_buyers": 59580
+        },
+        "C3": {
+          "device": "Tesla T4",
+          "torch": "2.11.0+cu130",
+          "verified_buyers": 59580
+        }
+      }
+    },
+    {
+      "week_start": "2020-09-02",
+      "overall": {
+        "B2": {
+          "eligible": 537243,
+          "buyers": 56032,
+          "purchase_rate": 0.10429544917290685,
+          "MAP@12": 0.028729320711774916,
+          "Recall@200": 0.22402668267900577,
+          "HitRate@12": 0.10638563677898344,
+          "catalog_size": 42356,
+          "distinct_shown": 27567,
+          "coverage": 0.6508404948531495,
+          "shown_slots": 672384,
+          "repeat_slots": 415838,
+          "repeat_share": 0.6184531458214354
+        },
+        "C3": {
+          "eligible": 537243,
+          "buyers": 56032,
+          "purchase_rate": 0.10429544917290685,
+          "MAP@12": 0.028729320711774916,
+          "Recall@200": 0.2292857274200953,
+          "HitRate@12": 0.10638563677898344,
+          "catalog_size": 42356,
+          "distinct_shown": 27567,
+          "coverage": 0.6508404948531495,
+          "shown_slots": 672384,
+          "repeat_slots": 415838,
+          "repeat_share": 0.6184531458214354
+        },
+        "delta": {
+          "MAP@12": 0.0,
+          "HitRate@12": 0.0,
+          "Recall@200": 0.005259044741089514
+        },
+        "buyers": 56032,
+        "gained_hits": 0,
+        "lost_hits": 0,
+        "items": {
+          "labels": 176328,
+          "kept": 30617,
+          "gained": {
+            "variants": 466,
+            "age": 4025
+          },
+          "lost": 4156,
+          "neither": 137064,
+          "net": 335,
+          "added_slots": {
+            "variants": 223094,
+            "age": 1953839
+          }
+        }
+      },
+      "segments": {
+        "1-7": {
+          "B2": {
+            "MAP@12": 0.07802050781183507,
+            "HitRate@12": 0.22886653982060343,
+            "Recall@200": 0.3069635213041193
+          },
+          "C3": {
+            "MAP@12": 0.07802050781183507,
+            "HitRate@12": 0.22886653982060343,
+            "Recall@200": 0.3148178491416245
+          },
+          "delta": {
+            "MAP@12": 0.0,
+            "HitRate@12": 0.0,
+            "Recall@200": 0.00785432783750517
+          },
+          "buyers": 14716,
+          "gained_hits": 0,
+          "lost_hits": 0,
+          "items": {
+            "labels": 44321,
+            "kept": 10608,
+            "gained": {
+              "variants": 210,
+              "age": 865
+            },
+            "lost": 904,
+            "neither": 31734,
+            "net": 171,
+            "added_slots": {
+              "variants": 59642,
+              "age": 513484
+            }
+          }
+        },
+        "8-30": {
+          "B2": {
+            "MAP@12": 0.016101781928791897,
+            "HitRate@12": 0.07830849699003256,
+            "Recall@200": 0.2059200465110607
+          },
+          "C3": {
+            "MAP@12": 0.016101781928791897,
+            "HitRate@12": 0.07830849699003256,
+            "Recall@200": 0.21019414634097194
+          },
+          "delta": {
+            "MAP@12": 0.0,
+            "HitRate@12": 0.0,
+            "Recall@200": 0.004274099829911254
+          },
+          "buyers": 20266,
+          "gained_hits": 0,
+          "lost_hits": 0,
+          "items": {
+            "labels": 64470,
+            "kept": 10259,
+            "gained": {
+              "variants": 129,
+              "age": 1539
+            },
+            "lost": 1633,
+            "neither": 50910,
+            "net": 35,
+            "added_slots": {
+              "variants": 82089,
+              "age": 706790
+            }
+          }
+        },
+        "31-90": {
+          "B2": {
+            "MAP@12": 0.006427211049610948,
+            "HitRate@12": 0.04779097387173397,
+            "Recall@200": 0.18347801623588958
+          },
+          "C3": {
+            "MAP@12": 0.006427211049610948,
+            "HitRate@12": 0.04779097387173397,
+            "Recall@200": 0.18787096632249384
+          },
+          "delta": {
+            "MAP@12": 0.0,
+            "HitRate@12": 0.0,
+            "Recall@200": 0.004392950086604258
+          },
+          "buyers": 21050,
+          "gained_hits": 0,
+          "lost_hits": 0,
+          "items": {
+            "labels": 67537,
+            "kept": 9750,
+            "gained": {
+              "variants": 127,
+              "age": 1621
+            },
+            "lost": 1619,
+            "neither": 54420,
+            "net": 129,
+            "added_slots": {
+              "variants": 81363,
+              "age": 733565
+            }
+          }
+        }
+      },
+      "buyers_without_age": 193,
+      "candidate_range": {
+        "B2": [
+          200,
+          200
+        ],
+        "C3": [
+          200,
+          200
+        ]
+      },
+      "gpu_check": {
+        "B2": {
+          "device": "Tesla T4",
+          "torch": "2.11.0+cu130",
+          "verified_buyers": 56032
+        },
+        "C3": {
+          "device": "Tesla T4",
+          "torch": "2.11.0+cu130",
+          "verified_buyers": 56032
+        }
+      }
+    },
+    {
+      "week_start": "2020-09-09",
+      "overall": {
+        "B2": {
+          "eligible": 537556,
+          "buyers": 53384,
+          "purchase_rate": 0.09930872318418918,
+          "MAP@12": 0.031776225230029036,
+          "Recall@200": 0.21295094023360542,
+          "HitRate@12": 0.11136295519256706,
+          "catalog_size": 42597,
+          "distinct_shown": 27343,
+          "coverage": 0.6418996642956076,
+          "shown_slots": 640608,
+          "repeat_slots": 398013,
+          "repeat_share": 0.6213050726809531
+        },
+        "C3": {
+          "eligible": 537556,
+          "buyers": 53384,
+          "purchase_rate": 0.09930872318418918,
+          "MAP@12": 0.031776225230029036,
+          "Recall@200": 0.21964014054691336,
+          "HitRate@12": 0.11136295519256706,
+          "catalog_size": 42597,
+          "distinct_shown": 27343,
+          "coverage": 0.6418996642956076,
+          "shown_slots": 640608,
+          "repeat_slots": 398013,
+          "repeat_share": 0.6213050726809531
+        },
+        "delta": {
+          "MAP@12": 0.0,
+          "HitRate@12": 0.0,
+          "Recall@200": 0.006689200313307941
+        },
+        "buyers": 53384,
+        "gained_hits": 0,
+        "lost_hits": 0,
+        "items": {
+          "labels": 168706,
+          "kept": 28292,
+          "gained": {
+            "variants": 606,
+            "age": 4034
+          },
+          "lost": 3918,
+          "neither": 131856,
+          "net": 722,
+          "added_slots": {
+            "variants": 213158,
+            "age": 1861155
+          }
+        }
+      },
+      "segments": {
+        "1-7": {
+          "B2": {
+            "MAP@12": 0.0842418040248097,
+            "HitRate@12": 0.2432296890672016,
+            "Recall@200": 0.2956321002975057
+          },
+          "C3": {
+            "MAP@12": 0.0842418040248097,
+            "HitRate@12": 0.2432296890672016,
+            "Recall@200": 0.30531190004405545
+          },
+          "delta": {
+            "MAP@12": 0.0,
+            "HitRate@12": 0.0,
+            "Recall@200": 0.009679799746549755
+          },
+          "buyers": 13958,
+          "gained_hits": 0,
+          "lost_hits": 0,
+          "items": {
+            "labels": 42527,
+            "kept": 9748,
+            "gained": {
+              "variants": 281,
+              "age": 816
+            },
+            "lost": 808,
+            "neither": 30874,
+            "net": 289,
+            "added_slots": {
+              "variants": 56891,
+              "age": 486566
+            }
+          }
+        },
+        "8-30": {
+          "B2": {
+            "MAP@12": 0.018955267384872108,
+            "HitRate@12": 0.081266301846264,
+            "Recall@200": 0.1948027471926946
+          },
+          "C3": {
+            "MAP@12": 0.018955267384872108,
+            "HitRate@12": 0.081266301846264,
+            "Recall@200": 0.2019897788395425
+          },
+          "delta": {
+            "MAP@12": 0.0,
+            "HitRate@12": 0.0,
+            "Recall@200": 0.007187031646847891
+          },
+          "buyers": 19553,
+          "gained_hits": 0,
+          "lost_hits": 0,
+          "items": {
+            "labels": 61249,
+            "kept": 9583,
+            "gained": {
+              "variants": 209,
+              "age": 1524
+            },
+            "lost": 1480,
+            "neither": 48453,
+            "net": 253,
+            "added_slots": {
+              "variants": 79715,
+              "age": 681694
+            }
+          }
+        },
+        "31-90": {
+          "B2": {
+            "MAP@12": 0.007541013632827059,
+            "HitRate@12": 0.048357067377849346,
+            "Recall@200": 0.172734968128589
+          },
+          "C3": {
+            "MAP@12": 0.007541013632827059,
+            "HitRate@12": 0.048357067377849346,
+            "Recall@200": 0.17683387593679475
+          },
+          "delta": {
+            "MAP@12": 0.0,
+            "HitRate@12": 0.0,
+            "Recall@200": 0.004098907808205765
+          },
+          "buyers": 19873,
+          "gained_hits": 0,
+          "lost_hits": 0,
+          "items": {
+            "labels": 64930,
+            "kept": 8961,
+            "gained": {
+              "variants": 116,
+              "age": 1694
+            },
+            "lost": 1630,
+            "neither": 52529,
+            "net": 180,
+            "added_slots": {
+              "variants": 76552,
+              "age": 692895
+            }
+          }
+        }
+      },
+      "buyers_without_age": 191,
+      "candidate_range": {
+        "B2": [
+          200,
+          200
+        ],
+        "C3": [
+          200,
+          200
+        ]
+      },
+      "gpu_check": {
+        "B2": {
+          "device": "Tesla T4",
+          "torch": "2.11.0+cu130",
+          "verified_buyers": 53384
+        },
+        "C3": {
+          "device": "Tesla T4",
+          "torch": "2.11.0+cu130",
+          "verified_buyers": 53384
+        }
+      }
+    }
+  ],
+  "weekly_mean": {
+    "B2": {
+      "Recall@200": 0.216744742909216
+    },
+    "C3": {
+      "Recall@200": 0.22233452010889596
+    },
+    "delta": {
+      "Recall@200": 0.005589777199679948
+    }
+  },
+  "wins": 3,
+  "selected_pool": "B2"
+}

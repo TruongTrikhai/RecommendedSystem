@@ -37,3 +37,9 @@ min_hit_delta_ci_lower = 0.01  # paired H minus B0 on Test
 [retrieval]
 min_recall_gain = 0.01
 min_validation_wins = 2
+# Maximum additions outside B2. First entry wins a tie in mean Train Recall.
+quotas = [
+    {variants = 5, age = 10},
+    {variants = 15, age = 10},
+    {variants = 5, age = 35},
+]
