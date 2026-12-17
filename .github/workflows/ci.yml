@@ -22,3 +22,4 @@ jobs:
       - run: python -m src.day16
       - run: python -m src.day18
       - run: python -m src.day19
+      - run: python -m src.holdout_report

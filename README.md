@@ -4,9 +4,17 @@ For shoppers who bought something in the last 90 days, would a personalized list
 
 This study uses the [H&M Personalized Fashion Recommendations dataset](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/data). The homepage placement is a hypothetical product scenario. Historical purchases can tell us how well a list matches what people buy. Measuring incremental sales would require a randomized experiment.
 
+## Reserved week · September 16–22, 2020
+
+**Propose an A/B test.** R2 matched purchases for **70.4 more buyers per 1,000** than shared bestsellers (paired 95% interval from 67.0 to 73.5). Among 50,517 eligible buyers, HitRate@12 rose from 6.59% to 13.63% and MAP@12 from 0.00933 to 0.03621. The gain was concentrated among people who had bought in the last 30 days. For those last active 31–90 days ago, HitRate rose only 0.06 percentage points and MAP fell slightly.
+
+![Paired differences in MAP and top-12 matches per 1,000 buyers for R2 against bestsellers](reports/day-19/holdout.png)
+
+**Why R2?** The original L3 ordering fell short of the validation coverage target. After seeing that result, we compared three rules and [froze R2 before scoring Test](reports/day-19/decision.md). It protects up to two less popular items from each buyer's past purchases. On Test it retained 98.13% of B1's coverage while giving up 243 hits relative to unrestricted L3. [Read the Test decision and limitations](reports/day-19/test.md) or [check the saved results](reports/day-19/metrics.json).
+
 ## Validation results
 
-**LambdaRank won all three validation weeks on MAP@12, but missed the coverage target.** Reordering B2’s 200 candidates raised mean MAP@12 by **13.85%** and gave about **22 more buyers per 1,000** a top-12 match. The winning model, L3, retained only **63.46% of B1’s catalog coverage** against a 95% minimum. The reserved week remains closed. [See the weekly scores, training cutoffs and runtime](reports/day-14/comparison.md).
+**LambdaRank won all three validation weeks on MAP@12, but missed the coverage target.** Reordering B2’s 200 candidates raised mean MAP@12 by **13.85%** and gave about **22 more buyers per 1,000** a top-12 match. The winning model, L3, retained only **63.46% of B1’s catalog coverage** against a 95% minimum. [See the weekly scores, training cutoffs and runtime](reports/day-14/comparison.md).
 
 | Method | MAP@12 | HitRate@12 | Recall@200 | Catalog coverage |
 | --- | ---: | ---: | ---: | ---: |
@@ -17,9 +25,9 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 **Removing repeat features made the coverage gap larger.** We retrained L3 without three features describing whether and when a buyer had bought a particular article. Mean MAP@12 fell by 28.96% and coverage fell to 32.26%. Buyers who had shopped in the previous week accounted for 76.58% of the MAP@12 gap between the two models. [See the ablation, group contributions and coverage breakdown](reports/day-15/ablation.md).
 
-**The [frozen policy H](frozen.json) uses L3 in all three recency groups.** L3 beat B0 on mean HitRate@12 in every group, so no fallback applied. The 31–90 day group saw the largest coverage drop, from 42.03% with B1 to 14.86% with H. [Day 16 records why Test stays closed](reports/day-16/decision.md) and how we would compare H with B0. We used the same three equally weighted weeks for selection and evaluation, so the results need independent confirmation.
+**The [original policy H](frozen.json) used L3 in all three recency groups.** L3 beat B0 on mean HitRate@12 in every group, so no fallback applied. The 31–90 day group saw the largest coverage drop, from 42.03% with B1 to 14.86% with H. [Day 16 records why this policy was blocked](reports/day-16/decision.md). The [Day 19 amendment](frozen-r2.json) subsequently defined H as R2 for the reserved comparison.
 
-**How much did the gain vary by week?** H matched historical purchases for 56 to 77 more buyers per 1,000 than B0. The [Day 17 replay](reports/day-17/replay.md) rebuilds all three validation weeks from SQL, checks the results against Day 15 and reports paired 95% intervals for each week. These are offline matches. A randomized test would be needed to measure incremental purchases.
+**How much did the gain vary by week?** The original H matched historical purchases for 56 to 77 more buyers per 1,000 than B0. The [Day 17 replay](reports/day-17/replay.md) rebuilds all three validation weeks from SQL, checks the results against Day 15 and reports paired 95% intervals for each week. These are offline matches. A randomized test would be needed to measure incremental purchases.
 
 ### What changed across experiments?
 
@@ -39,7 +47,7 @@ Putting past purchases first raised mean **MAP@12 from 0.00696 to 0.02767** acro
 
 ![Change in buyers with a top-12 match per 1,000. The most recent group gained 155.8 and the 31–90 day group lost 9.5.](reports/day-08/hit_rate.png)
 
-The comparison covers 168,996 buyer–weeks. The reserved week remains closed. [See the weekly scores, paired gains and losses](reports/day-08/baselines.md) or [inspect the aggregates](reports/day-08/validation.json).
+The comparison covers 168,996 buyer–weeks. [See the weekly scores, paired gains and losses](reports/day-08/baselines.md) or [inspect the aggregates](reports/day-08/validation.json).
 
 ## What purchase history can tell us
 
@@ -100,7 +108,7 @@ Build features only from the preceding 90 days. Keep the full eligible populatio
 | --- | --- | --- |
 | Training | Jul 29, Aug 5, Aug 12, Aug 19 | Fit LambdaRank on buyer–weeks with both label values. |
 | Validation | Aug 26, Sep 2, Sep 9 | Compare configurations using equally weighted weeks. |
-| Holdout | Sep 16 | Reserved through Sep 22. Scoring is blocked by the coverage check. |
+| Holdout | Sep 16 | Scored once through Sep 22 under the R2 amendment. Use saved results for review. |
 
 ## Data and compute
 
@@ -421,6 +429,10 @@ After completion, download only the aggregate audit. The verifier checks all thr
 kaggle kernels output YOUR_USERNAME/hm-personalization-day-18 -p artifacts/day18 --file-pattern 'audit[.]json$'
 python -m src.day18 --input artifacts/day18/hm_day18/audit.json
 ```
+
+### Review the reserved week
+
+Run `python -m src.holdout_report` to verify the saved cohort counts, paired differences, secondary comparison and A/B decision. With `requirements-eda.txt` installed, `python -m src.holdout_plot` redraws the chart. Both commands use the [public aggregates](reports/day-19/metrics.json). The one Test evaluation has been used. The builder and runner refuse another attempt when the saved result is present.
 
 ### Verify the Day 19 decision
 

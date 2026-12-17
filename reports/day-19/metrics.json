@@ -1,0 +1,325 @@
+{
+  "split": "test",
+  "status": "scored",
+  "evaluations": 1,
+  "start": "2020-09-16",
+  "end_exclusive": "2020-09-23",
+  "primary": {
+    "method": "H",
+    "baseline": "B0",
+    "direction": "H_minus_B0",
+    "metrics": [
+      "MAP@12",
+      "HitRate@12"
+    ],
+    "estimator": "mean_within_buyer_difference"
+  },
+  "secondary": {
+    "method": "L",
+    "baseline": "B2",
+    "can_change_selection": false
+  },
+  "frozen_sha256": "974deb29444e5f1b6af3efc3acf040c448978e1b726c33e7c600101b7ddfa180",
+  "policy": "R2",
+  "eligible": 534006,
+  "all_buyers": 68984,
+  "buyers": 50517,
+  "outside_buyers": 18467,
+  "overall": {
+    "B0": {
+      "eligible": 534006,
+      "buyers": 50517,
+      "purchase_rate": 0.09460006067347558,
+      "MAP@12": 0.009331319127540271,
+      "Recall@200": 0.18239696473142863,
+      "HitRate@12": 0.06587881307282697,
+      "catalog_size": 42505,
+      "distinct_shown": 12,
+      "coverage": 0.0002823197270909305,
+      "shown_slots": 606204,
+      "repeat_slots": 3274,
+      "repeat_share": 0.005400822165475648
+    },
+    "B1": {
+      "eligible": 534006,
+      "buyers": 50517,
+      "purchase_rate": 0.09460006067347558,
+      "MAP@12": 0.03192490743028068,
+      "Recall@200": 0.21792433891967944,
+      "HitRate@12": 0.11356573034819961,
+      "catalog_size": 42505,
+      "distinct_shown": 26673,
+      "coverage": 0.6275261733913657,
+      "shown_slots": 606204,
+      "repeat_slots": 370015,
+      "repeat_share": 0.6103803340129725
+    },
+    "B2": {
+      "eligible": 534006,
+      "buyers": 50517,
+      "purchase_rate": 0.09460006067347558,
+      "MAP@12": 0.0327671133239725,
+      "Recall@200": 0.23312406667416624,
+      "HitRate@12": 0.11724765920383237,
+      "catalog_size": 42505,
+      "distinct_shown": 26860,
+      "coverage": 0.6319256558051994,
+      "shown_slots": 606204,
+      "repeat_slots": 370015,
+      "repeat_share": 0.6103803340129725
+    },
+    "L": {
+      "eligible": 534006,
+      "buyers": 50517,
+      "purchase_rate": 0.09460006067347558,
+      "MAP@12": 0.03642391102859374,
+      "Recall@200": 0.23312406667416624,
+      "HitRate@12": 0.1411208108161609,
+      "catalog_size": 42505,
+      "distinct_shown": 16096,
+      "coverage": 0.37868486060463474,
+      "shown_slots": 606204,
+      "repeat_slots": 159975,
+      "repeat_share": 0.26389631213254944
+    },
+    "H": {
+      "eligible": 534006,
+      "buyers": 50517,
+      "purchase_rate": 0.09460006067347558,
+      "MAP@12": 0.036208152531599584,
+      "Recall@200": 0.23312406667416624,
+      "HitRate@12": 0.13631054892412456,
+      "catalog_size": 42505,
+      "distinct_shown": 26174,
+      "coverage": 0.6157863780731678,
+      "shown_slots": 606204,
+      "repeat_slots": 211441,
+      "repeat_share": 0.34879512507340765
+    }
+  },
+  "segments": {
+    "1-7": {
+      "buyers": 12670,
+      "B0": {
+        "MAP@12": 0.010018193025946453,
+        "HitRate@12": 0.06085240726124704,
+        "Recall@200": 0.18278106419081053,
+        "distinct_shown": 12,
+        "coverage": 0.0002823197270909305,
+        "repeat_slots": 1984,
+        "shown_slots": 152040,
+        "repeat_share": 0.01304919757958432
+      },
+      "B1": {
+        "MAP@12": 0.08314268622584338,
+        "HitRate@12": 0.23164956590370955,
+        "Recall@200": 0.2814919139560165,
+        "distinct_shown": 18547,
+        "coverage": 0.4363486648629573,
+        "repeat_slots": 113521,
+        "shown_slots": 152040,
+        "repeat_share": 0.7466521967903184
+      },
+      "B2": {
+        "MAP@12": 0.08533300785873651,
+        "HitRate@12": 0.2452249408050513,
+        "Recall@200": 0.3205500776831024,
+        "distinct_shown": 18733,
+        "coverage": 0.4407246206328667,
+        "repeat_slots": 113521,
+        "shown_slots": 152040,
+        "repeat_share": 0.7466521967903184
+      },
+      "L": {
+        "MAP@12": 0.09474457104420425,
+        "HitRate@12": 0.27008681925808997,
+        "Recall@200": 0.3205500776831024,
+        "distinct_shown": 13096,
+        "coverage": 0.3081049288319021,
+        "repeat_slots": 66632,
+        "shown_slots": 152040,
+        "repeat_share": 0.4382530912917653
+      },
+      "H": {
+        "MAP@12": 0.0945491358887257,
+        "HitRate@12": 0.26716653512233624,
+        "Recall@200": 0.3205500776831024,
+        "distinct_shown": 17227,
+        "coverage": 0.40529349488295496,
+        "repeat_slots": 74586,
+        "shown_slots": 152040,
+        "repeat_share": 0.49056827150749804
+      }
+    },
+    "8-30": {
+      "buyers": 19416,
+      "B0": {
+        "MAP@12": 0.008813807217350585,
+        "HitRate@12": 0.0665430572723527,
+        "Recall@200": 0.18304313630796162,
+        "distinct_shown": 12,
+        "coverage": 0.0002823197270909305,
+        "repeat_slots": 1090,
+        "shown_slots": 232992,
+        "repeat_share": 0.004678272215355034
+      },
+      "B1": {
+        "MAP@12": 0.021463322567848536,
+        "HitRate@12": 0.08910177173465184,
+        "Recall@200": 0.2072178961302542,
+        "distinct_shown": 20318,
+        "coverage": 0.4780143512527938,
+        "repeat_slots": 153728,
+        "shown_slots": 232992,
+        "repeat_share": 0.6597994780936685
+      },
+      "B2": {
+        "MAP@12": 0.022242405707933954,
+        "HitRate@12": 0.09409765142150804,
+        "Recall@200": 0.22204969124583673,
+        "distinct_shown": 20638,
+        "coverage": 0.48554287730855195,
+        "repeat_slots": 153728,
+        "shown_slots": 232992,
+        "repeat_share": 0.6597994780936685
+      },
+      "L": {
+        "MAP@12": 0.024133759075165708,
+        "HitRate@12": 0.11974660074165637,
+        "Recall@200": 0.22204969124583673,
+        "distinct_shown": 11549,
+        "coverage": 0.2717092106810963,
+        "repeat_slots": 69127,
+        "shown_slots": 232992,
+        "repeat_share": 0.29669259030352974
+      },
+      "H": {
+        "MAP@12": 0.023895593094916116,
+        "HitRate@12": 0.1145962093119077,
+        "Recall@200": 0.22204969124583673,
+        "distinct_shown": 18965,
+        "coverage": 0.44618280202329136,
+        "repeat_slots": 86390,
+        "shown_slots": 232992,
+        "repeat_share": 0.3707852630133223
+      }
+    },
+    "31-90": {
+      "buyers": 18431,
+      "B0": {
+        "MAP@12": 0.00940431131219854,
+        "HitRate@12": 0.06863436601378113,
+        "Recall@200": 0.18145221905944486,
+        "distinct_shown": 12,
+        "coverage": 0.0002823197270909305,
+        "repeat_slots": 200,
+        "shown_slots": 221172,
+        "repeat_share": 0.0009042735970195143
+      },
+      "B1": {
+        "MAP@12": 0.007737010644930079,
+        "HitRate@12": 0.058162877760295155,
+        "Recall@200": 0.18550478043067123,
+        "distinct_shown": 16695,
+        "coverage": 0.39277732031525703,
+        "repeat_slots": 102766,
+        "shown_slots": 221172,
+        "repeat_share": 0.464642902356537
+      },
+      "B2": {
+        "MAP@12": 0.007718979165084987,
+        "HitRate@12": 0.053659595247137974,
+        "Recall@200": 0.1846911283546624,
+        "distinct_shown": 17483,
+        "coverage": 0.41131631572756144,
+        "repeat_slots": 102766,
+        "shown_slots": 221172,
+        "repeat_share": 0.464642902356537
+      },
+      "L": {
+        "MAP@12": 0.009279579626606511,
+        "HitRate@12": 0.07498236666485812,
+        "Recall@200": 0.1846911283546624,
+        "distinct_shown": 5093,
+        "coverage": 0.11982119750617574,
+        "repeat_slots": 24216,
+        "shown_slots": 221172,
+        "repeat_share": 0.10948944712712279
+      },
+      "H": {
+        "MAP@12": 0.009073455276315463,
+        "HitRate@12": 0.069231186587814,
+        "Recall@200": 0.1846911283546624,
+        "distinct_shown": 15942,
+        "coverage": 0.3750617574403011,
+        "repeat_slots": 50465,
+        "shown_slots": 221172,
+        "repeat_share": 0.22817083536794894
+      }
+    }
+  },
+  "gpu_check": {
+    "B0": {
+      "device": "Tesla T4",
+      "torch": "2.11.0+cu130",
+      "verified_buyers": 50517
+    },
+    "B1": {
+      "device": "Tesla T4",
+      "torch": "2.11.0+cu130",
+      "verified_buyers": 50517
+    },
+    "B2": {
+      "device": "Tesla T4",
+      "torch": "2.11.0+cu130",
+      "verified_buyers": 50517
+    },
+    "L": {
+      "device": "Tesla T4",
+      "torch": "2.11.0+cu130",
+      "verified_buyers": 50517
+    },
+    "H": {
+      "device": "Tesla T4",
+      "torch": "2.11.0+cu130",
+      "verified_buyers": 50517
+    }
+  },
+  "inference": {
+    "seed": 42,
+    "paired_resamples": 2000,
+    "confidence_level": 0.95,
+    "method": "paired_percentile_bootstrap",
+    "unit": "buyer",
+    "with_replacement": true,
+    "draw_size": "number_of_eligible_buyers",
+    "common_draws_across_methods_and_metrics": true,
+    "paired_differences": [
+      "AP@12",
+      "Hit@12"
+    ],
+    "order": "sorted_buyer_ids",
+    "rng": "random.Random.choices",
+    "quantile_interpolation": "linear",
+    "tails": "two_sided"
+  },
+  "total_seconds": 161.82,
+  "H_minus_B0": {
+    "map_delta": 0.02687683340405931,
+    "map_delta_ci": [
+      0.02551028909525374,
+      0.028162261464189067
+    ],
+    "hit_delta": 0.07043173585129758,
+    "hit_delta_ci": [
+      0.06704673674208682,
+      0.07353960053051448
+    ]
+  },
+  "L_minus_B2": {
+    "MAP@12": 0.0036567977046212397,
+    "HitRate@12": 0.02387315161232853,
+    "Recall@200": 0.0
+  },
+  "decision": "propose A/B"
+}
