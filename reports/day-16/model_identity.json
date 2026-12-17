@@ -1,0 +1,32 @@
+{
+  "trial": "L3",
+  "file": "hm_day14/L3.txt",
+  "sha256": "ef738c9603e913ed02c11dbb6752dbe8fd1d02b03f9a8023220475e7fd643080",
+  "bytes": 292804,
+  "trees": 80,
+  "lightgbm": "4.6.0",
+  "sort_device": "Tesla T4",
+  "weeks": [
+    {
+      "week_start": "2020-08-26",
+      "buyers": 59580,
+      "shown_slots": 714960,
+      "distinct_shown": 17547,
+      "repeat_slots": 217464
+    },
+    {
+      "week_start": "2020-09-02",
+      "buyers": 56032,
+      "shown_slots": 672384,
+      "distinct_shown": 17157,
+      "repeat_slots": 183973
+    },
+    {
+      "week_start": "2020-09-09",
+      "buyers": 53384,
+      "shown_slots": 640608,
+      "distinct_shown": 17332,
+      "repeat_slots": 184101
+    }
+  ]
+}

@@ -17,7 +17,7 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 **Removing repeat features made the coverage gap larger.** We retrained L3 without three features describing whether and when a buyer had bought a particular article. Mean MAP@12 fell by 28.96% and coverage fell to 32.26%. Buyers who had shopped in the previous week accounted for 76.58% of the MAP@12 gap between the two models. [See the ablation, group contributions and coverage breakdown](reports/day-15/ablation.md).
 
-**Policy H uses L3 in all three recency groups.** L3 beat B0 on mean HitRate@12 in every group, so no fallback applied. The 31–90 day group saw the largest coverage drop, from 42.03% with B1 to 14.86% with H. The [decision protocol](reports/day-01/brief.md#decision-protocol) requires further investigation before opening Test. We used the same three equally weighted weeks for selection and evaluation, so the results need independent confirmation.
+**The [frozen policy H](frozen.json) uses L3 in all three recency groups.** L3 beat B0 on mean HitRate@12 in every group, so no fallback applied. The 31–90 day group saw the largest coverage drop, from 42.03% with B1 to 14.86% with H. [Day 16 records why Test stays closed](reports/day-16/decision.md) and how we would compare H with B0. We used the same three equally weighted weeks for selection and evaluation, so the results need independent confirmation.
 
 ### What changed across experiments?
 
@@ -96,7 +96,7 @@ Build features only from the preceding 90 days. Keep the full eligible populatio
 | --- | --- | --- |
 | Training | Jul 29, Aug 5, Aug 12, Aug 19 | Fit LambdaRank on buyer–weeks with both label values. |
 | Validation | Aug 26, Sep 2, Sep 9 | Compare configurations using equally weighted weeks. |
-| Holdout | Sep 16 | Evaluate the frozen comparison once, through Sep 22. |
+| Holdout | Sep 16 | Reserved through Sep 22. Scoring is blocked by the coverage check. |
 
 ## Data and compute
 
@@ -338,3 +338,30 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-15 -p artifacts/day15
 ```
 
 Compare `artifacts/day15/hm_day15/ablation.json` with the [published results](reports/day-15/ablation.json). The [decomposition](src/decomposition.py) checks that each week's group contributions sum to its full change. Run `python -m unittest discover -s tests -p test_day15.py -v` for the hand calculations, feature checks and policy replay. Install `requirements-eda.txt` and run `python -m src.ablation_plot` to redraw the [chart](reports/day-15/repeat_features.png).
+
+### Verify Day 16
+
+After installing `requirements.txt`, verify the [frozen comparison](frozen.json) locally using only published configuration, code and aggregate results.
+
+```sh
+python -m src.day16
+python -m unittest discover -s tests -p test_day16.py -v
+```
+
+The [verifier](src/day16.py) recomputes selection, routing and the coverage decision. It also checks the input hashes. The separate command `python -m src.day16 --require-test-ready` should exit with code 1 and report `catalog_coverage`. Neither command loads Test. The original `--create` operation refuses to overwrite an existing decision. [Read the sampling plan and decision criteria](reports/day-16/decision.md#what-is-frozen).
+
+To repeat the optional model check, use the original private Day 12 and Day 14 notebook outputs under one account. The [builder](scripts/build_day16_notebook.py) attaches only those outputs. LightGBM predicts on CPU and CUDA sorts the validation scores.
+
+```sh
+python -m scripts.build_day16_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day16 --accelerator NvidiaTeslaT4 -t 1200
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-16
+```
+
+After completion, retrieve only the model identity report.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-16 -p artifacts/day16 --file-pattern 'model_identity[.]json$'
+```
+
+Compare the SHA-256 and weekly counts with the [published record](reports/day-16/model_identity.json). If the original weights are already available privately, `python -m src.day16 --model PATH_TO_L3.txt` checks the file directly. A fresh training run may produce different bytes. Keep weights and individual recommendations private.

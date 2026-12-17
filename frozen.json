@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "test": {
+    "status": "blocked",
+    "max_evaluations": 1,
+    "history_start": "2020-06-18",
+    "start": "2020-09-16",
+    "end_exclusive": "2020-09-23",
+    "primary": {
+      "method": "H",
+      "baseline": "B0",
+      "direction": "H_minus_B0",
+      "metrics": [
+        "MAP@12",
+        "HitRate@12"
+      ],
+      "estimator": "mean_within_buyer_difference"
+    },
+    "secondary": {
+      "method": "L",
+      "baseline": "B2",
+      "can_change_selection": false
+    },
+    "scored_methods": [
+      "B0",
+      "B1",
+      "B2",
+      "L",
+      "H"
+    ],
+    "cohort": "all_eligible_buyers",
+    "minimum_prior_purchase_days": 1,
+    "minimum_purchases_in_horizon": 1,
+    "recency_as_of": "before_week_start",
+    "include_zero_matches": true,
+    "include_out_of_pool_purchases": true,
+    "relevance": "distinct_purchased_articles",
+    "subsample": false,
+    "refresh_pre_cutoff_history": true
+  },
+  "inference": {
+    "seed": 42,
+    "paired_resamples": 2000,
+    "confidence_level": 0.95,
+    "method": "paired_percentile_bootstrap",
+    "unit": "buyer",
+    "with_replacement": true,
+    "draw_size": "number_of_eligible_buyers",
+    "common_draws_across_methods_and_metrics": true,
+    "paired_differences": [
+      "AP@12",
+      "Hit@12"
+    ],
+    "order": "sorted_buyer_ids",
+    "rng": "random.Random.choices",
+    "quantile_interpolation": "linear",
+    "tails": "two_sided"
+  },
+  "policy": {
+    "ranker": "L3",
+    "challenger": "L",
+    "fallback": [],
+    "routes": {
+      "1-7": "L",
+      "8-30": "L",
+      "31-90": "L"
+    }
+  },
+  "ranker": {
+    "trial": "L3",
+    "candidate_pool": "B2",
+    "weights": "hm_day14/L3.txt",
+    "sha256": "ef738c9603e913ed02c11dbb6752dbe8fd1d02b03f9a8023220475e7fd643080",
+    "lightgbm": "4.6.0",
+    "features": [
+      "repeat_rank",
+      "popular_rank",
+      "copurchase_rank",
+      "buyer_days_90d",
+      "buyer_recency_days",
+      "pair_days_90d",
+      "pair_recency_days",
+      "buyers_7d",
+      "buyers_90d",
+      "item_recency_days",
+      "price_gap"
+    ],
+    "parameters": {
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "min_data_in_leaf": 250,
+      "max_bin": 63,
+      "lambdarank_truncation_level": 200,
+      "seed": 42,
+      "num_threads": 2,
+      "objective": "lambdarank",
+      "label_gain": [
+        0,
+        1
+      ],
+      "metric": "None",
+      "verbosity": -1,
+      "device_type": "gpu",
+      "gpu_use_dp": true
+    },
+    "rounds": 80,
+    "training": {
+      "groups": 83583,
+      "rows": 16716600,
+      "positive_rows": 122400
+    },
+    "group": "buyer_week",
+    "fit_groups": "both_binary_labels",
+    "ties": "original_B2_order",
+    "refit_before_test": false
+  },
+  "selection": {
+    "metric": "MAP@12",
+    "ranker": "L3",
+    "trial_tie_order": [
+      "L1",
+      "L2",
+      "L3"
+    ],
+    "leading_challenger": "L",
+    "trial_settings": {
+      "L1": {
+        "rounds": 80,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_data_in_leaf": 250,
+        "max_bin": 63,
+        "lambdarank_truncation_level": 15,
+        "seed": 42,
+        "num_threads": 2
+      },
+      "L2": {
+        "rounds": 80,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_data_in_leaf": 250,
+        "max_bin": 63,
+        "lambdarank_truncation_level": 3,
+        "seed": 42,
+        "num_threads": 2
+      },
+      "L3": {
+        "rounds": 80,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_data_in_leaf": 250,
+        "max_bin": 63,
+        "lambdarank_truncation_level": 200,
+        "seed": 42,
+        "num_threads": 2
+      }
+    },
+    "trial_mean_map": {
+      "L1": 0.026696701674563814,
+      "L2": 0.01760383969281314,
+      "L3": 0.032285816811407346
+    },
+    "method_mean_map": {
+      "B0": 0.006959141228362654,
+      "B1": 0.027668293423270925,
+      "B2": 0.028358372835864967,
+      "L": 0.032285816811407346
+    },
+    "ablation_eligible": false
+  },
+  "calendar": {
+    "train": [
+      "2020-07-29",
+      "2020-08-05",
+      "2020-08-12",
+      "2020-08-19"
+    ],
+    "validation": [
+      "2020-08-26",
+      "2020-09-02",
+      "2020-09-09"
+    ],
+    "history_days": 90,
+    "horizon_days": 7
+  },
+  "ranking": {
+    "display_k": 12,
+    "candidate_k": 200,
+    "popularity_days": 7,
+    "baseline": "B0",
+    "challengers": [
+      "B1",
+      "B2",
+      "L"
+    ]
+  },
+  "copurchase": {
+    "min_baskets": 2,
+    "neighbors_per_item": 10,
+    "recent_seeds": 5
+  },
+  "candidate_week": {
+    "pool": "B2",
+    "buyers_per_batch": 2048
+  },
+  "retrieval": {
+    "min_recall_gain": 0.01,
+    "min_validation_wins": 2,
+    "quotas": [
+      {
+        "variants": 5,
+        "age": 10
+      },
+      {
+        "variants": 15,
+        "age": 10
+      },
+      {
+        "variants": 5,
+        "age": 35
+      }
+    ]
+  },
+  "validation": {
+    "aggregation": "equal_week_mean",
+    "weeks": [
+      {
+        "start": "2020-08-26",
+        "buyers": 59580,
+        "map": {
+          "B0": 0.007119000193726606,
+          "B1": 0.024036070473064313,
+          "B2": 0.024569572565790954,
+          "L": 0.028042914959767767,
+          "H": 0.028042914959767767
+        }
+      },
+      {
+        "start": "2020-09-02",
+        "buyers": 56032,
+        "map": {
+          "B0": 0.007077876839028514,
+          "B1": 0.02804550332162733,
+          "B2": 0.028729320711774916,
+          "L": 0.03268430098274243,
+          "H": 0.03268430098274243
+        }
+      },
+      {
+        "start": "2020-09-09",
+        "buyers": 53384,
+        "map": {
+          "B0": 0.00668054665233284,
+          "B1": 0.03092330647512113,
+          "B2": 0.031776225230029036,
+          "L": 0.03613023449171184,
+          "H": 0.03613023449171184
+        }
+      }
+    ],
+    "map_wins_vs_B0": 3,
+    "hit_delta_vs_B0": 0.06471619389723256,
+    "group_hit_deltas_vs_B0": {
+      "1-7": 0.19646333362924429,
+      "8-30": 0.03343257880927477,
+      "31-90": 0.006480824084458684
+    },
+    "coverage": {
+      "H": 0.40944913807954714,
+      "B1": 0.6452200581793285
+    },
+    "required_H_coverage": 0.612959055270362,
+    "coverage_ratio": 0.6345883592567225,
+    "validation_passed": false,
+    "blockers": [
+      "catalog_coverage"
+    ]
+  },
+  "decision": {
+    "revision": "post-validation-pre-test",
+    "min_validation_wins": 2,
+    "max_hit_rate_drop_vs_b0": 0.005,
+    "min_coverage_ratio_vs_b1": 0.95,
+    "min_hit_delta_ci_lower": 0.01,
+    "min_map_delta_ci_lower_exclusive": 0,
+    "validation_coverage_ratio": "mean_weekly_H_over_mean_weekly_B1",
+    "fallback_if_group_exceeds_hit_drop": "B0",
+    "keep_baseline_if_either_ci_upper_below": 0,
+    "otherwise": "investigate",
+    "test_group_reference": "B0"
+  },
+  "input_sha256": {
+    "config.toml": "c2edd1c521167152aac9d9921c969baa5b6d99b6345bffd220ef0aaaa059a311",
+    "src/protocol.py": "2000f884ab1db2b4a4cdd57bb063443924d30e88494e90d963b9f7afdfb7049c",
+    "src/metrics.py": "e6ec74531c8c1f4c63eeeefa49ff5415914ae4f2b691805008dfa5bc0f68d7a6",
+    "src/ranker.py": "bfae86b00f26d9ef201892222779b49ede0cc2d7f90ff5627ab1b5cbb3b2404d",
+    "src/baselines.py": "8fc1ce2449fc2e96fa7f8188ebec2557ee59ae45e8abfa4f94782eb05e25fece",
+    "src/copurchase.py": "109f46e4bd41fb0a53ee907a24b4668e8d943897507c40d5f0f7e1b25dd93523",
+    "src/candidate_features.py": "19f6a1f5d3724dc8703d92508c6c59c26a0a160a55819fed7aac306880bfc43b",
+    "sql/04_copurchases.sql": "21626c4ded699e4b5862747ff8318a4796678a9d91650688220651f2b0d778be",
+    "sql/07_candidate_features.sql": "4dd29739313dd33d7562abed6e6af62984397e230b0e61d64a43afbf5fd7235c",
+    "reports/day-11/retrieval.json": "1a8419c59b0432d3e7a6afa92f2b6f3f0b0354803fbb8a89e415a50af594965c",
+    "reports/day-12/candidate_audit.json": "3cf2a05f2524d1b21edee96c2fd84f9c588fc93814b9b3ca6846dcd7bbbcbf04",
+    "reports/day-14/validation_comparison.json": "89ab9f3d4cae843cf337add7986e4f3e2ec320d8d3e8f52e2c1234c7e1aafc8b",
+    "reports/day-15/ablation.json": "97642c570c988701c2cafb6b4c4b35f4a730cbdfe15900a0853b598e810d0129",
+    "reports/day-16/model_identity.json": "3381512844db68d89f4d4c071a96414405e4073f3e237878eb91d1e3660379dd"
+  }
+}

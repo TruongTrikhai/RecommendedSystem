@@ -24,6 +24,18 @@ Keep the inputs private. The output contains aggregate scores only.
 
 def build_validation(owner, dest, day, files, intro, *, show=None, with_candidates=False,
                      with_ranker=False, with_comparison=False):
+    sources = {"02": "development/transactions.parquet", "04": "weekly_items.parquet"}
+    if with_candidates or with_ranker or with_comparison:
+        sources["12"] = "candidate_audit.json"
+    if with_ranker or with_comparison:
+        sources["13"] = "ranker.txt"
+    if with_comparison:
+        sources["14"] = "validation_comparison.json"
+    build_private(owner, dest, day, files, intro, sources, f"day{day}", show=show)
+
+
+def build_private(owner, dest, day, files, intro, sources, module, *, show=None):
+    """Attach only the declared notebooks, in the order expected by prepare()."""
     cells = [
         cell("intro", intro, "markdown"),
         cell("setup", dedent("""
@@ -48,8 +60,6 @@ def build_validation(owner, dest, day, files, intro, *, show=None, with_candidat
                         return folder
                 raise FileNotFoundError(f"Attach the private Day {day} notebook")
 
-            day02 = upstream("02", "development/transactions.parquet")
-            day04 = upstream("04", "weekly_items.parquet")
             package = tempfile.TemporaryDirectory()
             os.chdir(package.name)
             sys.path.insert(0, package.name)
@@ -61,22 +71,11 @@ def build_validation(owner, dest, day, files, intro, *, show=None, with_candidat
         source = (ROOT / filename).read_text(encoding="utf-8")
         name = filename.replace("/", "-").replace(".", "-")
         cells.append(cell(name, f"%%writefile {filename}\n{source}"))
-    sources = ["02", "04"]
-    inputs = "day02, day04"
-    if with_candidates or with_ranker or with_comparison:
-        sources.append("12")
-        inputs += ", day12"
-        cells.append(cell("candidates", 'day12 = upstream("12", "candidate_audit.json")'))
-    if with_ranker or with_comparison:
-        sources.append("13")
-        inputs += ", day13"
-        cells.append(cell("ranker", 'day13 = upstream("13", "ranker.txt")'))
-    if with_comparison:
-        sources.append("14")
-        inputs += ", day14"
-        cells.append(cell("validation", 'day14 = upstream("14", "validation_comparison.json")'))
+    for number, filename in sources.items():
+        cells.append(cell(f"input-{number}", f'day{number} = upstream("{number}", "{filename}")'))
+    inputs = ", ".join(f"day{number}" for number in sources)
     run = dedent(f"""
-        from src.day{day} import prepare
+        from src.{module} import prepare
         report = prepare({inputs}, Path("/kaggle/working/hm_day{day}"), verify_gpu=True)
     """)
     summary = show or dedent("""
