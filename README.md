@@ -65,6 +65,8 @@ Recent shoppers often returned to buy something different. In the four training 
 
 **Ranking features.** The [Day 12 report](reports/day-12/candidate_week.md) documents 11 features across 79,106,600 B2 candidates in 198 private Parquet files. For training, 83,583 buyer–weeks contain both purchased and unpurchased candidates. For scoring, keep every validation buyer–week, including the 99,284 with no match. Even perfect ordering of B2 would cap mean weekly HitRate@12 at **41.24%**.
 
+**Why count missed buyers?** Dropping buyer–weeks with no purchase in the B2 pool would inflate L3's HitRate@12 from **12.60% to 30.57%** with exactly the same hits. The [Day 18 audit](reports/day-18/audit.md) traces the denominator back to transactions and checks whether isolating each 90-day history changes any model input or ranking.
+
 ## Run the example
 
 From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The tests use DuckDB, NumPy and LightGBM on synthetic transactions in temporary directories. They require no GPU or Kaggle account.
@@ -395,3 +397,27 @@ python -m src.validation_report --input artifacts/day17/hm_day17/validation.json
 ```
 
 The command compares all three `H_minus_B0` entries with the [published replay](reports/day-17/validation.json). Runtime can vary. Recomputing the intervals requires buyer-level scores, which stay in memory on Kaggle. No reserved-week outcomes are needed.
+
+### Verify the Day 18 audit
+
+Run the public checks with `requirements.txt` installed. These commands reconcile the [audit](reports/day-18/audit.json) with prior results and exercise the time boundaries, changed purchases and corrupted features on synthetic examples.
+
+```sh
+python -m src.day18
+python -m unittest tests.test_day18 -v
+```
+
+The [private GPU notebook](scripts/build_day18_notebook.py) requires the original Day 2, 12 and 14 outputs. For each validation date, the [audit](src/day18.py) rebuilds the history and counts purchases directly. It compares the model inputs and complete ordered lists against a separate replay of the saved validation partitions. Use the same account as the upstream notebooks.
+
+```sh
+python -m scripts.build_day18_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day18 --accelerator NvidiaTeslaT4 -t 2400
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-18
+```
+
+After completion, download only the aggregate audit. The verifier checks all three weeks against the published run and allows runtime to vary.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-18 -p artifacts/day18 --file-pattern 'audit[.]json$'
+python -m src.day18 --input artifacts/day18/hm_day18/audit.json
+```

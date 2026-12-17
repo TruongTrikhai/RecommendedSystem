@@ -1,0 +1,369 @@
+{
+  "split": "validation",
+  "weeks": [
+    {
+      "week_start": "2020-08-26",
+      "history_start": "2020-05-28",
+      "last_history_date": "2020-08-25",
+      "label_end_exclusive": "2020-09-02",
+      "eligible": 538096,
+      "all_buyers": 80253,
+      "buyers": 59580,
+      "outside_buyers": 20673,
+      "purchase_labels": 189345,
+      "groups": {
+        "1-7": {
+          "eligible": 72035,
+          "buyers": 14096,
+          "distinct_items": 43552,
+          "repeat_items": 3742
+        },
+        "8-30": {
+          "eligible": 175756,
+          "buyers": 22417,
+          "distinct_items": 71033,
+          "repeat_items": 1547
+        },
+        "31-90": {
+          "eligible": 290305,
+          "buyers": 23067,
+          "distinct_items": 74760,
+          "repeat_items": 589
+        }
+      },
+      "candidate_rows": 11916000,
+      "labels_outside_catalog": 5206,
+      "labels_outside_pool": 153469,
+      "zero_match_buyers": 35071,
+      "overall": {
+        "B0": {
+          "eligible": 538096,
+          "buyers": 59580,
+          "purchase_rate": 0.11072373702833695,
+          "MAP@12": 0.007119000193726606,
+          "Recall@200": 0.1756867096069634,
+          "HitRate@12": 0.05879489761664988,
+          "catalog_size": 42140,
+          "distinct_shown": 12,
+          "coverage": 0.00028476506881822496,
+          "shown_slots": 714960,
+          "repeat_slots": 3282,
+          "repeat_share": 0.004590466599530043
+        },
+        "B1": {
+          "eligible": 538096,
+          "buyers": 59580,
+          "purchase_rate": 0.11072373702833695,
+          "MAP@12": 0.024036070473064313,
+          "Recall@200": 0.2017580886829425,
+          "HitRate@12": 0.09264853977844914,
+          "catalog_size": 42140,
+          "distinct_shown": 27423,
+          "coverage": 0.6507593735168486,
+          "shown_slots": 714960,
+          "repeat_slots": 444408,
+          "repeat_share": 0.6215844243034575
+        },
+        "B2": {
+          "eligible": 538096,
+          "buyers": 59580,
+          "purchase_rate": 0.11072373702833695,
+          "MAP@12": 0.024569572565790954,
+          "Recall@200": 0.2132566058150368,
+          "HitRate@12": 0.09535078885532058,
+          "catalog_size": 42140,
+          "distinct_shown": 27578,
+          "coverage": 0.654437588989084,
+          "shown_slots": 714960,
+          "repeat_slots": 444408,
+          "repeat_share": 0.6215844243034575
+        },
+        "L": {
+          "eligible": 538096,
+          "buyers": 59580,
+          "purchase_rate": 0.11072373702833695,
+          "MAP@12": 0.028042914959767767,
+          "Recall@200": 0.2132566058150368,
+          "HitRate@12": 0.11508895602551192,
+          "catalog_size": 42140,
+          "distinct_shown": 17547,
+          "coverage": 0.41639772187944946,
+          "shown_slots": 714960,
+          "repeat_slots": 217464,
+          "repeat_share": 0.30416247062772744
+        },
+        "H": {
+          "eligible": 538096,
+          "buyers": 59580,
+          "purchase_rate": 0.11072373702833695,
+          "MAP@12": 0.028042914959767767,
+          "Recall@200": 0.2132566058150368,
+          "HitRate@12": 0.11508895602551192,
+          "catalog_size": 42140,
+          "distinct_shown": 17547,
+          "coverage": 0.41639772187944946,
+          "shown_slots": 714960,
+          "repeat_slots": 217464,
+          "repeat_share": 0.30416247062772744
+        }
+      },
+      "H_minus_B0": {
+        "map_delta": 0.020923914766041163,
+        "map_delta_ci": [
+          0.0198451980988584,
+          0.02197606178989507
+        ],
+        "hit_delta": 0.056294058408862035,
+        "hit_delta_ci": [
+          0.05349110439744881,
+          0.05901393084927828
+        ]
+      }
+    },
+    {
+      "week_start": "2020-09-02",
+      "history_start": "2020-06-04",
+      "last_history_date": "2020-09-01",
+      "label_end_exclusive": "2020-09-09",
+      "eligible": 537243,
+      "all_buyers": 75822,
+      "buyers": 56032,
+      "outside_buyers": 19790,
+      "purchase_labels": 176328,
+      "groups": {
+        "1-7": {
+          "eligible": 80253,
+          "buyers": 14716,
+          "distinct_items": 44321,
+          "repeat_items": 4196
+        },
+        "8-30": {
+          "eligible": 168974,
+          "buyers": 20266,
+          "distinct_items": 64470,
+          "repeat_items": 1451
+        },
+        "31-90": {
+          "eligible": 288016,
+          "buyers": 21050,
+          "distinct_items": 67537,
+          "repeat_items": 515
+        }
+      },
+      "candidate_rows": 11206400,
+      "labels_outside_catalog": 10398,
+      "labels_outside_pool": 141555,
+      "zero_match_buyers": 32491,
+      "overall": {
+        "B0": {
+          "eligible": 537243,
+          "buyers": 56032,
+          "purchase_rate": 0.10429544917290685,
+          "MAP@12": 0.007077876839028514,
+          "Recall@200": 0.17840570759483593,
+          "HitRate@12": 0.06594446030839521,
+          "catalog_size": 42356,
+          "distinct_shown": 12,
+          "coverage": 0.0002833128718481443,
+          "shown_slots": 672384,
+          "repeat_slots": 4071,
+          "repeat_share": 0.006054575956596231
+        },
+        "B1": {
+          "eligible": 537243,
+          "buyers": 56032,
+          "purchase_rate": 0.10429544917290685,
+          "MAP@12": 0.02804550332162733,
+          "Recall@200": 0.2101052388552101,
+          "HitRate@12": 0.1043153912050257,
+          "catalog_size": 42356,
+          "distinct_shown": 27403,
+          "coverage": 0.6469685522712249,
+          "shown_slots": 672384,
+          "repeat_slots": 415838,
+          "repeat_share": 0.6184531458214354
+        },
+        "B2": {
+          "eligible": 537243,
+          "buyers": 56032,
+          "purchase_rate": 0.10429544917290685,
+          "MAP@12": 0.028729320711774916,
+          "Recall@200": 0.22402668267900577,
+          "HitRate@12": 0.10638563677898344,
+          "catalog_size": 42356,
+          "distinct_shown": 27567,
+          "coverage": 0.6508404948531495,
+          "shown_slots": 672384,
+          "repeat_slots": 415838,
+          "repeat_share": 0.6184531458214354
+        },
+        "L": {
+          "eligible": 537243,
+          "buyers": 56032,
+          "purchase_rate": 0.10429544917290685,
+          "MAP@12": 0.03268430098274243,
+          "Recall@200": 0.22402668267900577,
+          "HitRate@12": 0.1266597658480868,
+          "catalog_size": 42356,
+          "distinct_shown": 17157,
+          "coverage": 0.4050665785248843,
+          "shown_slots": 672384,
+          "repeat_slots": 183973,
+          "repeat_share": 0.27361299495526364
+        },
+        "H": {
+          "eligible": 537243,
+          "buyers": 56032,
+          "purchase_rate": 0.10429544917290685,
+          "MAP@12": 0.03268430098274243,
+          "Recall@200": 0.22402668267900577,
+          "HitRate@12": 0.1266597658480868,
+          "catalog_size": 42356,
+          "distinct_shown": 17157,
+          "coverage": 0.4050665785248843,
+          "shown_slots": 672384,
+          "repeat_slots": 183973,
+          "repeat_share": 0.27361299495526364
+        }
+      },
+      "H_minus_B0": {
+        "map_delta": 0.02560642414371391,
+        "map_delta_ci": [
+          0.02449098666775217,
+          0.02676771909580518
+        ],
+        "hit_delta": 0.06071530553969161,
+        "hit_delta_ci": [
+          0.0575202562821245,
+          0.0639103547972587
+        ]
+      }
+    },
+    {
+      "week_start": "2020-09-09",
+      "history_start": "2020-06-11",
+      "last_history_date": "2020-09-08",
+      "label_end_exclusive": "2020-09-16",
+      "eligible": 537556,
+      "all_buyers": 72019,
+      "buyers": 53384,
+      "outside_buyers": 18635,
+      "purchase_labels": 168706,
+      "groups": {
+        "1-7": {
+          "eligible": 75822,
+          "buyers": 13958,
+          "distinct_items": 42527,
+          "repeat_items": 4310
+        },
+        "8-30": {
+          "eligible": 170625,
+          "buyers": 19553,
+          "distinct_items": 61249,
+          "repeat_items": 1553
+        },
+        "31-90": {
+          "eligible": 291109,
+          "buyers": 19873,
+          "distinct_items": 64930,
+          "repeat_items": 536
+        }
+      },
+      "candidate_rows": 10676800,
+      "labels_outside_catalog": 9472,
+      "labels_outside_pool": 136496,
+      "zero_match_buyers": 31722,
+      "overall": {
+        "B0": {
+          "eligible": 537556,
+          "buyers": 53384,
+          "purchase_rate": 0.09930872318418918,
+          "MAP@12": 0.00668054665233284,
+          "Recall@200": 0.16529353197441624,
+          "HitRate@12": 0.059081372695938855,
+          "catalog_size": 42597,
+          "distinct_shown": 12,
+          "coverage": 0.00028170997957602646,
+          "shown_slots": 640608,
+          "repeat_slots": 4603,
+          "repeat_share": 0.007185361406663669
+        },
+        "B1": {
+          "eligible": 537556,
+          "buyers": 53384,
+          "purchase_rate": 0.09930872318418918,
+          "MAP@12": 0.03092330647512113,
+          "Recall@200": 0.19936134343063083,
+          "HitRate@12": 0.1081784804435786,
+          "catalog_size": 42597,
+          "distinct_shown": 27174,
+          "coverage": 0.637932248749912,
+          "shown_slots": 640608,
+          "repeat_slots": 398013,
+          "repeat_share": 0.6213050726809531
+        },
+        "B2": {
+          "eligible": 537556,
+          "buyers": 53384,
+          "purchase_rate": 0.09930872318418918,
+          "MAP@12": 0.031776225230029036,
+          "Recall@200": 0.21295094023360542,
+          "HitRate@12": 0.11136295519256706,
+          "catalog_size": 42597,
+          "distinct_shown": 27343,
+          "coverage": 0.6418996642956076,
+          "shown_slots": 640608,
+          "repeat_slots": 398013,
+          "repeat_share": 0.6213050726809531
+        },
+        "L": {
+          "eligible": 537556,
+          "buyers": 53384,
+          "purchase_rate": 0.09930872318418918,
+          "MAP@12": 0.03613023449171184,
+          "Recall@200": 0.21295094023360542,
+          "HitRate@12": 0.13622059043908288,
+          "catalog_size": 42597,
+          "distinct_shown": 17332,
+          "coverage": 0.4068831138343076,
+          "shown_slots": 640608,
+          "repeat_slots": 184101,
+          "repeat_share": 0.28738479694290425
+        },
+        "H": {
+          "eligible": 537556,
+          "buyers": 53384,
+          "purchase_rate": 0.09930872318418918,
+          "MAP@12": 0.03613023449171184,
+          "Recall@200": 0.21295094023360542,
+          "HitRate@12": 0.13622059043908288,
+          "catalog_size": 42597,
+          "distinct_shown": 17332,
+          "coverage": 0.4068831138343076,
+          "shown_slots": 640608,
+          "repeat_slots": 184101,
+          "repeat_share": 0.28738479694290425
+        }
+      },
+      "H_minus_B0": {
+        "map_delta": 0.029449687839379006,
+        "map_delta_ci": [
+          0.02814624261448773,
+          0.030732045214542144
+        ],
+        "hit_delta": 0.07713921774314401,
+        "hit_delta_ci": [
+          0.07384234976772067,
+          0.08038035741046007
+        ]
+      }
+    }
+  ],
+  "feature_count": 11,
+  "model_sha256": "ef738c9603e913ed02c11dbb6752dbe8fd1d02b03f9a8023220475e7fd643080",
+  "sort_device": "Tesla T4",
+  "frozen_sha256": "a717a847b22ad199821d77f8721a9fc872a23b76c69c545b70d041cc96ec092c",
+  "duckdb": "1.3.2",
+  "lightgbm": "4.6.0",
+  "total_seconds": 626.97
+}
