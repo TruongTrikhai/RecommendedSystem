@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import duckdb
 
-from src import day03, day04, day12, day13
+from src import day03, day04, day12, day13, day14, day15
 from src.protocol import load_config
 
 
@@ -53,3 +53,26 @@ class TrainedRankerFixture:
         with patch("src.day12.load_config", return_value=cls.config):
             day12.prepare(root, root / "outcomes", root / "candidates")
         return root
+
+
+class ValidationFixture(TrainedRankerFixture):
+    """Make each recency band observable in every validation week."""
+    @classmethod
+    def pipeline(cls, name, rows):
+        rows = list(rows)
+        for i, day in enumerate(cls.config["calendar"]["validation"]):
+            for age in (10, 45):
+                u = f"buyer-{i}-{age}"
+                rows.extend([(u, "0002", day - timedelta(days=age), 2.), (u, "0002", day, 2.)])
+        return super().pipeline(name, rows)
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.day14 = cls.root / "comparison"
+        cls.inputs = (cls.base, cls.base / "outcomes", cls.base / "candidates", cls.model)
+        with patch("src.day14.load_config", return_value=cls.config):
+            cls.prior = day14.prepare(*cls.inputs, cls.day14)
+        cls.output = cls.root / "ablation"
+        with patch("src.day15.load_config", return_value=cls.config):
+            cls.result = day15.prepare(*cls.inputs, cls.day14, cls.output)

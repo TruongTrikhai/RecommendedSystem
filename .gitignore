@@ -38,6 +38,7 @@ hm_day13/
 hm_day14/
 hm_day15/
 hm_day16/
+hm_day17/
 *.pem
 .venv/
 __pycache__/

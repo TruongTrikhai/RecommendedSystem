@@ -3,24 +3,22 @@
 import json
 import unittest
 from copy import deepcopy
-from datetime import timedelta
 from math import fsum
 from pathlib import Path
 from statistics import fmean
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
 
 import lightgbm as lgb
 import numpy as np
 
 from scripts.build_day15_notebook import FILES, build
-from src import day14, day15
+from src import day15
 from src.candidate_features import FEATURES
 from src.decomposition import CONTRASTS, coverage_change, decompose, segment_scores
 from src.metrics import evaluate_week
 from src.protocol import BANDS, TOLERANCE, check_hybrid, load_config
 from src.ranker import project_features
-from tests.ranking_fixture import TrainedRankerFixture
+from tests.ranking_fixture import ValidationFixture
 
 
 KEYS = ("MAP@12", "HitRate@12", "Recall@200")
@@ -115,29 +113,6 @@ class DecompositionTests(unittest.TestCase):
         groups["1-7"]["L"]["MAP@2"] = 0.
         with self.assertRaisesRegex(ValueError, "contributions"):
             decompose(groups, shown, overall, keys)
-
-
-class ValidationFixture(TrainedRankerFixture):
-    """Make each recency band observable in every validation week."""
-    @classmethod
-    def pipeline(cls, name, rows):
-        rows = list(rows)
-        for i, day in enumerate(cls.config["calendar"]["validation"]):
-            for age in (10, 45):
-                u = f"buyer-{i}-{age}"
-                rows.extend([(u, "0002", day - timedelta(days=age), 2.), (u, "0002", day, 2.)])
-        return super().pipeline(name, rows)
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.day14 = cls.root / "comparison"
-        cls.inputs = (cls.base, cls.base / "outcomes", cls.base / "candidates", cls.model)
-        with patch("src.day14.load_config", return_value=cls.config):
-            cls.prior = day14.prepare(*cls.inputs, cls.day14)
-        cls.output = cls.root / "ablation"
-        with patch("src.day15.load_config", return_value=cls.config):
-            cls.result = day15.prepare(*cls.inputs, cls.day14, cls.output)
 
 
 class RefitTests(ValidationFixture, unittest.TestCase):

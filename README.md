@@ -19,6 +19,8 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 **The [frozen policy H](frozen.json) uses L3 in all three recency groups.** L3 beat B0 on mean HitRate@12 in every group, so no fallback applied. The 31–90 day group saw the largest coverage drop, from 42.03% with B1 to 14.86% with H. [Day 16 records why Test stays closed](reports/day-16/decision.md) and how we would compare H with B0. We used the same three equally weighted weeks for selection and evaluation, so the results need independent confirmation.
 
+**How much did the gain vary by week?** H matched historical purchases for 56 to 77 more buyers per 1,000 than B0. The [Day 17 replay](reports/day-17/replay.md) rebuilds all three validation weeks from SQL, checks the results against Day 15 and reports paired 95% intervals for each week. These are offline matches. A randomized test would be needed to measure incremental purchases.
+
 ### What changed across experiments?
 
 **Training cutoff.** The [first LambdaRank trial](reports/day-13/lambdarank.md) lost to B2 every week. We kept it as L1, tested two other training cutoffs and selected a single model by mean MAP@12. [Compare all three trials](reports/day-14/weekly_map.png).
@@ -365,3 +367,31 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-16 -p artifacts/day16
 ```
 
 Compare the SHA-256 and weekly counts with the [published record](reports/day-16/model_identity.json). If the original weights are already available privately, `python -m src.day16 --model PATH_TO_L3.txt` checks the file directly. A fresh training run may produce different bytes. Keep weights and individual recommendations private.
+
+### Replay Day 17 on Validation
+
+For a local check, install `requirements.txt` and run the following from the repository root.
+
+```sh
+python -m src.validation_report
+python -m unittest tests.test_day17 -v
+```
+
+The [report command](src/validation_report.py) validates the [published aggregates](reports/day-17/validation.json), checks that identical scores yield two zero differences and four zero bounds, and prints the [report](reports/day-17/replay.md). Tests run the SQL and ranking pipeline on synthetic purchases. To redraw the [interval plot](reports/day-17/intervals.png), install `requirements-eda.txt` and run `python -m src.interval_plot`.
+
+For the full H&M replay, use the original private Day 2 and Day 14 outputs under one Kaggle account. The [builder](scripts/build_day17_notebook.py) bundles the public evidence so the notebook can verify the frozen decision offline. The [runner](src/day17.py) reads only `hm_day02/development/transactions.parquet` and the original `hm_day14/L3.txt` from those outputs. It rebuilds eligibility, outcomes, candidate lists and features. It has no option to switch to Test or refit the ranker.
+
+```sh
+python -m scripts.build_day17_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day17 --accelerator NvidiaTeslaT4 -t 2400
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-17
+```
+
+After completion, retrieve the aggregate report and check it locally.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-17 -p artifacts/day17 --file-pattern 'validation[.]json$'
+python -m src.validation_report --input artifacts/day17/hm_day17/validation.json
+```
+
+The command compares all three `H_minus_B0` entries with the [published replay](reports/day-17/validation.json). Runtime can vary. Recomputing the intervals requires buyer-level scores, which stay in memory on Kaggle. No reserved-week outcomes are needed.

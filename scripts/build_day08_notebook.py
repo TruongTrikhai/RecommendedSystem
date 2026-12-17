@@ -34,7 +34,7 @@ def build_validation(owner, dest, day, files, intro, *, show=None, with_candidat
     build_private(owner, dest, day, files, intro, sources, f"day{day}", show=show)
 
 
-def build_private(owner, dest, day, files, intro, sources, module, *, show=None):
+def build_private(owner, dest, day, files, intro, sources, module, *, show=None, verbatim=False):
     """Attach only the declared notebooks, in the order expected by prepare()."""
     cells = [
         cell("intro", intro, "markdown"),
@@ -70,7 +70,13 @@ def build_private(owner, dest, day, files, intro, sources, module, *, show=None)
     for filename in files:
         source = (ROOT / filename).read_text(encoding="utf-8")
         name = filename.replace("/", "-").replace(".", "-")
-        cells.append(cell(name, f"%%writefile {filename}\n{source}"))
+        if verbatim:
+            # Preserve the exact text checked by the Day 16 hashes, including final newlines.
+            body = (f"file = Path({filename!r})\nfile.parent.mkdir(parents=True, exist_ok=True)\n"
+                    f"file.write_text({source!r}, encoding='utf-8')")
+        else:
+            body = f"%%writefile {filename}\n{source}"
+        cells.append(cell(name, body))
     for number, filename in sources.items():
         cells.append(cell(f"input-{number}", f'day{number} = upstream("{number}", "{filename}")'))
     inputs = ", ".join(f"day{number}" for number in sources)
