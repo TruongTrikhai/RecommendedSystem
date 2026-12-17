@@ -1,0 +1,241 @@
+{
+  "schema_version": 2,
+  "timing": "after_validation_before_test",
+  "supersedes": "frozen.json",
+  "reason": "original_H_failed_catalog_coverage",
+  "selection": "smallest passing budget and highest mean MAP among passing probes",
+  "probes_evaluated": [
+    "R1",
+    "R2",
+    "R4"
+  ],
+  "passing_probes": [
+    "R2",
+    "R4"
+  ],
+  "policy": {
+    "method": "H",
+    "variant": "R2",
+    "base_routes": {
+      "1-7": "L",
+      "8-30": "L",
+      "31-90": "L"
+    },
+    "routes": {
+      "1-7": "R2",
+      "8-30": "R2",
+      "31-90": "R2"
+    },
+    "max_protected": 2,
+    "eligible_items": "12 most recent distinct purchases in history",
+    "priority": "buyers_90d ascending, most recent first, then article ID",
+    "ordering": "preserve L3 order within displayed and remaining items"
+  },
+  "test": {
+    "status": "eligible",
+    "max_evaluations": 1,
+    "history_start": "2020-06-18",
+    "start": "2020-09-16",
+    "end_exclusive": "2020-09-23",
+    "primary": {
+      "method": "H",
+      "baseline": "B0",
+      "direction": "H_minus_B0",
+      "metrics": [
+        "MAP@12",
+        "HitRate@12"
+      ],
+      "estimator": "mean_within_buyer_difference"
+    },
+    "secondary": {
+      "method": "L",
+      "baseline": "B2",
+      "can_change_selection": false
+    },
+    "scored_methods": [
+      "B0",
+      "B1",
+      "B2",
+      "L",
+      "H"
+    ],
+    "cohort": "all_eligible_buyers",
+    "minimum_prior_purchase_days": 1,
+    "minimum_purchases_in_horizon": 1,
+    "recency_as_of": "before_week_start",
+    "include_zero_matches": true,
+    "include_out_of_pool_purchases": true,
+    "relevance": "distinct_purchased_articles",
+    "subsample": false,
+    "refresh_pre_cutoff_history": true
+  },
+  "inherited_rules": "All thresholds, cohorts, dates, inference and the L3 model are unchanged.",
+  "validation": {
+    "mean": {
+      "MAP@12": 0.032142229883278826,
+      "HitRate@12": 0.12235113396228164,
+      "Recall@200": 0.216744742909216,
+      "coverage": 0.6347324399696344,
+      "repeat_share": 0.36828276649082764
+    },
+    "group_hit_delta_vs_B0": {
+      "1-7": 0.19371018376917978,
+      "8-30": 0.03018444082600316,
+      "31-90": 0.0018658558297063009
+    },
+    "checks": {
+      "wins": 3,
+      "hit_delta": 0.06107755708862033,
+      "validation_passed": true,
+      "coverage_ratio": 0.9837456723845692
+    }
+  },
+  "baseline_coverage": 0.6452200581793285,
+  "calendar": {
+    "train": [
+      "2020-07-29",
+      "2020-08-05",
+      "2020-08-12",
+      "2020-08-19"
+    ],
+    "validation": [
+      "2020-08-26",
+      "2020-09-02",
+      "2020-09-09"
+    ],
+    "history_days": 90,
+    "horizon_days": 7
+  },
+  "ranking": {
+    "display_k": 12,
+    "candidate_k": 200,
+    "popularity_days": 7,
+    "baseline": "B0",
+    "challengers": [
+      "B1",
+      "B2",
+      "L"
+    ]
+  },
+  "ranker": {
+    "trial": "L3",
+    "candidate_pool": "B2",
+    "weights": "hm_day14/L3.txt",
+    "sha256": "ef738c9603e913ed02c11dbb6752dbe8fd1d02b03f9a8023220475e7fd643080",
+    "lightgbm": "4.6.0",
+    "features": [
+      "repeat_rank",
+      "popular_rank",
+      "copurchase_rank",
+      "buyer_days_90d",
+      "buyer_recency_days",
+      "pair_days_90d",
+      "pair_recency_days",
+      "buyers_7d",
+      "buyers_90d",
+      "item_recency_days",
+      "price_gap"
+    ],
+    "parameters": {
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "min_data_in_leaf": 250,
+      "max_bin": 63,
+      "lambdarank_truncation_level": 200,
+      "seed": 42,
+      "num_threads": 2,
+      "objective": "lambdarank",
+      "label_gain": [
+        0,
+        1
+      ],
+      "metric": "None",
+      "verbosity": -1,
+      "device_type": "gpu",
+      "gpu_use_dp": true
+    },
+    "rounds": 80,
+    "training": {
+      "groups": 83583,
+      "rows": 16716600,
+      "positive_rows": 122400
+    },
+    "group": "buyer_week",
+    "fit_groups": "both_binary_labels",
+    "ties": "original_B2_order",
+    "refit_before_test": false
+  },
+  "inference": {
+    "seed": 42,
+    "paired_resamples": 2000,
+    "confidence_level": 0.95,
+    "method": "paired_percentile_bootstrap",
+    "unit": "buyer",
+    "with_replacement": true,
+    "draw_size": "number_of_eligible_buyers",
+    "common_draws_across_methods_and_metrics": true,
+    "paired_differences": [
+      "AP@12",
+      "Hit@12"
+    ],
+    "order": "sorted_buyer_ids",
+    "rng": "random.Random.choices",
+    "quantile_interpolation": "linear",
+    "tails": "two_sided"
+  },
+  "decision": {
+    "revision": "post-validation-pre-test",
+    "min_validation_wins": 2,
+    "max_hit_rate_drop_vs_b0": 0.005,
+    "min_coverage_ratio_vs_b1": 0.95,
+    "min_hit_delta_ci_lower": 0.01,
+    "min_map_delta_ci_lower_exclusive": 0,
+    "validation_coverage_ratio": "mean_weekly_H_over_mean_weekly_B1",
+    "fallback_if_group_exceeds_hit_drop": "B0",
+    "keep_baseline_if_either_ci_upper_below": 0,
+    "otherwise": "investigate",
+    "test_group_reference": "B0"
+  },
+  "candidate_week": {
+    "pool": "B2",
+    "buyers_per_batch": 2048
+  },
+  "copurchase": {
+    "min_baskets": 2,
+    "neighbors_per_item": 10,
+    "recent_seeds": 5
+  },
+  "retrieval": {
+    "min_recall_gain": 0.01,
+    "min_validation_wins": 2,
+    "quotas": [
+      {
+        "variants": 5,
+        "age": 10
+      },
+      {
+        "variants": 15,
+        "age": 10
+      },
+      {
+        "variants": 5,
+        "age": 35
+      }
+    ]
+  },
+  "input_sha256": {
+    "frozen.json": "a717a847b22ad199821d77f8721a9fc872a23b76c69c545b70d041cc96ec092c",
+    "reports/day-19/original_gate.json": "04a1668ebcb181efd1726caffe580d29dced0672011795d72760f2c60f16562a",
+    "reports/day-19/coverage.json": "13605771164c0b8aab88b68e6515e4d740e29e70f37da7f0b6c822bb87d8decf",
+    "reports/day-17/validation.json": "80628b8007063c1d8a590249e0a4c3b3eada99e5d6a9c0445a36481322628218",
+    "src/coverage_probe.py": "4abfed2dc39545bf2e28f9720782f250c0d81b68074c83e44fadc186fb6ac7fd",
+    "src/day02.py": "c2a23c85c19532774cf9f259608a4aaa351fc3c1d08b4a8ee028325568c026db",
+    "src/day08.py": "dd3827262fec7a64f2c990c9fc9cc306a000b9d39bb107bd03060c39013623d9",
+    "src/day16.py": "de91c88f7f866af94354b32b9384aa3b9863ce2276b40e7d0f974fa91d10a930",
+    "src/day17.py": "b812962a7edfa4be1aec60dffd0b3dd397d3a2ea950096a1ca4d23c42dd76f09",
+    "src/day19.py": "df14479677d40b4cfa74c52734ea76a8e65d20a44d76453301988d6de44f5942",
+    "src/decomposition.py": "6f8eda589a820eff5e600336d771b4bb40c9e7e2c1153b54ce9709bc741500cc",
+    "src/validation_report.py": "345420bde8460bb496ba814c17cfbee768b4ad5af7fd07d728a0afb5621cf0a3",
+    "src/gpu_metrics.py": "ca7b66583db17646500d8d9181dcceb45a9922d4ee31c451e180fb7675ec96dd"
+  }
+}

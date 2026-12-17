@@ -1,0 +1,41 @@
+{
+  "split": "test",
+  "status": "blocked",
+  "evaluations": 0,
+  "start": "2020-09-16",
+  "end_exclusive": "2020-09-23",
+  "primary": {
+    "method": "H",
+    "baseline": "B0",
+    "direction": "H_minus_B0",
+    "metrics": [
+      "MAP@12",
+      "HitRate@12"
+    ],
+    "estimator": "mean_within_buyer_difference"
+  },
+  "secondary": {
+    "method": "L",
+    "baseline": "B2",
+    "can_change_selection": false
+  },
+  "frozen_sha256": "a717a847b22ad199821d77f8721a9fc872a23b76c69c545b70d041cc96ec092c",
+  "validation": {
+    "blockers": [
+      "catalog_coverage"
+    ],
+    "coverage": {
+      "H": 0.40944913807954714,
+      "B1": 0.6452200581793285
+    },
+    "coverage_ratio": 0.6345883592567225,
+    "required_ratio": 0.95,
+    "required_H_coverage": 0.612959055270362
+  },
+  "buyers": null,
+  "overall": null,
+  "segments": null,
+  "H_minus_B0": null,
+  "L_minus_B2": null,
+  "decision": "investigate"
+}

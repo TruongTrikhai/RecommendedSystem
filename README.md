@@ -421,3 +421,31 @@ After completion, download only the aggregate audit. The verifier checks all thr
 kaggle kernels output YOUR_USERNAME/hm-personalization-day-18 -p artifacts/day18 --file-pattern 'audit[.]json$'
 python -m src.day18 --input artifacts/day18/hm_day18/audit.json
 ```
+
+### Verify the Day 19 decision
+
+The [original gate](reports/day-19/original_gate.json) blocked L3 on coverage. After examining three changes on Validation, we recorded a [pre-Test amendment](frozen-r2.json) that protects up to two past purchases. R2 retained 98.37% of B1's coverage. The [Day 19 decision](reports/day-19/decision.md) explains the cost in ranking accuracy and the change in policy.
+
+```sh
+python -m src.day19
+python -m unittest tests.test_day19 -v
+```
+
+The default command checks both decisions and the public validation aggregates. The tests use synthetic records to exercise the [scoring path](src/day19.py), including private per-buyer Parquet output and rejection of a repeat attempt in the same workspace. The original Day 16 gate continues to describe L3. The separate R2 amendment governs the one reserved evaluation.
+
+Install `requirements-eda.txt` and run `python -m src.coverage_plot` to regenerate the [comparison chart](reports/day-19/coverage.png).
+
+To reproduce the exploratory analysis, use the original private Day 2 and Day 14 outputs. The [notebook](scripts/build_day19_notebook.py) reads the development partition and the L3 weights. It does not package the Test runner.
+
+```sh
+python -m scripts.build_day19_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day19 --accelerator NvidiaTeslaT4 -t 2400
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-19
+```
+
+After completion, retrieve the [validation aggregates](reports/day-19/coverage.json) and compare weekly metrics and hit counts. Runtime may differ.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-19 -p artifacts/day19 --file-pattern 'coverage[.]json$'
+python -m src.day19 --probe artifacts/day19/hm_day19/coverage.json
+```

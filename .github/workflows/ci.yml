@@ -21,3 +21,4 @@ jobs:
       - run: python -m src.day01
       - run: python -m src.day16
       - run: python -m src.day18
+      - run: python -m src.day19

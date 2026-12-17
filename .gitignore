@@ -40,6 +40,8 @@ hm_day15/
 hm_day16/
 hm_day17/
 hm_day18/
+hm_day19/
+hm_day19-test/
 *.pem
 .venv/
 __pycache__/
