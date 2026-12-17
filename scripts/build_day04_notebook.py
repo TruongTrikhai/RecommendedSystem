@@ -13,7 +13,7 @@ DEST = ROOT / "artifacts" / "kaggle" / "day04"
 def build(owner, dest=DEST):
     cells = [
         cell("intro", """# H&M · Seven-day outcomes
-Attach purchase labels for the two training and three validation weeks.
+Attach purchase labels for the four training and three validation weeks.
 The CUDA check independently reconstructs each label. Keep both tables private.
 """, "markdown"),
         cell("setup", dedent("""

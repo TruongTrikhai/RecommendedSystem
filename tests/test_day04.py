@@ -1,6 +1,6 @@
 import json
 import unittest
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -19,7 +19,9 @@ class OutcomeTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.output = self.root / "results"
-        self.start = date(2020, 8, 12)
+        calendar = load_config()["calendar"]
+        self.start = calendar["train"][0]
+        end = (calendar["holdout"] - self.start).days
         (self.root / "development").mkdir()
         (self.root / "sealed").mkdir()
         (self.root / "sealed" / "transactions.parquet").write_bytes(b"do not read")
@@ -33,11 +35,11 @@ class OutcomeTests(unittest.TestCase):
             ("u00", "0001", 0), ("u00", "0001", 0), ("u00", "0001", 6),
             ("u00", "0003", 0), ("u01", "0003", 6),
             ("outside", "0001", 0), ("u00", "0003", 7),
-            ("u99", "0009", 7), ("u99", "sealed", 35),
+            ("u99", "0009", 7), ("u99", "sealed", end),
         ]
         events += [("u00", "0002", day) for day in range(7)]
         events += [(f"u{i:02}", "0006", 0) for i in range(2, 20)]
-        events += [("outside", "daily", day) for day in range(7, 35)]
+        events += [("outside", "daily", day) for day in range(7, end)]
         self.db = duckdb.connect()
         self.addCleanup(self.db.close)
         self.db.execute("CREATE TABLE raw(customer_id VARCHAR, article_id VARCHAR, t_dat DATE)")
@@ -58,6 +60,8 @@ class OutcomeTests(unittest.TestCase):
         report = audit(self.db, before)
         w = report["weeks"][0]
         self.assertEqual((w["eligible"], w["buyers"], w["non_buyers"]), (100, 20, 80))
+        self.assertEqual(w["outside_buyers"], 1)
+        self.assertEqual(report["weeks"][1]["outside_buyers"], 0)
         self.assertEqual((w["distinct_items"], w["repeat_items"], w["new_items"]), (22, 2, 20))
         self.assertEqual(report["rows_after"], report["rows_before"])
         # Score one synthetic top-12 list per shopper. Only five match a purchase.
@@ -110,9 +114,9 @@ class OutcomeTests(unittest.TestCase):
             ("u00", "0003", False, 1), ("u01", "0003", True, 1),
         ])
         self.assertEqual(self.db.execute("""
-            SELECT is_repeat FROM weekly_items WHERE week_start = DATE '2020-08-19'
+            SELECT is_repeat FROM weekly_items WHERE week_start = ?
             AND customer_id = 'u00' AND article_id = '0003'
-        """).fetchall(), [(True,)])
+        """, [self.start + timedelta(days=7)]).fetchall(), [(True,)])
 
     def test_zero_filled_nonbuyer_and_exclusive_label_end(self):
         build_outcomes(self.db, self.root, self.root)
@@ -123,7 +127,8 @@ class OutcomeTests(unittest.TestCase):
         self.assertEqual(rows, [(False, 0, 0, 0), (True, 1, 0, 1)])
 
     def test_zero_buyer_week_keeps_every_eligible_customer(self):
-        self.db.execute("DELETE FROM raw WHERE t_dat BETWEEN '2020-08-12' AND '2020-08-18'")
+        self.db.execute("DELETE FROM raw WHERE t_dat BETWEEN ? AND ?",
+                        [self.start, self.start + timedelta(days=6)])
         self.db.executemany("INSERT INTO raw VALUES ('first-time', 'X', ?)", [
             (self.start + timedelta(days=day),) for day in range(7)
         ])
@@ -131,10 +136,11 @@ class OutcomeTests(unittest.TestCase):
         _, before = build_outcomes(self.db, self.root, self.root)
         w = audit(self.db, before)["weeks"][0]
         self.assertEqual((w["buyers"], w["non_buyers"], w["distinct_items"]), (0, 100, 0))
+        self.assertEqual(w["outside_buyers"], 1)
 
     def test_outputs_exclude_holdout_and_preserve_labels(self):
         report = prepare(self.root, self.root, self.output)
-        self.assertEqual(len(report["weeks"]), 5)
+        self.assertEqual(len(report["weeks"]), 7)
         self.assertEqual(report["weeks"][-1]["week_start"], "2020-09-09")
         self.assertNotIn("u00", (self.output / "outcomes_audit.json").read_text())
         for table in ("weekly_items", "weekly_outcomes"):

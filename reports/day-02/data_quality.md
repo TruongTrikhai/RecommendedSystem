@@ -29,7 +29,9 @@ Two rows match when date, customer, article, price and sales channel all match. 
 | Customers | club_member_status | 6,062 | 0.44% |
 | Articles | detail_desc | 416 | 0.39% |
 
-All other reference fields had zero missing values. Missing here includes nulls and blank strings. Keep the original values. Excluding customers without an activity flag would discard roughly two thirds of customer profiles. Define recency from recorded purchases and leave undated profile fields out of historical features.
+All other reference fields, including `product_code`, had zero missing values. Missing here includes nulls and blank strings. Excluding customers without an activity flag would discard roughly two thirds of customer profiles. Define recency from dated purchases.
+
+**Limits for the planned C3 comparison.** Age is a static snapshot whose value at each historical cutoff is unknown. Track missing age separately, keep those shoppers in the evaluation and document how their list is filled. For variants sharing a product code, first restrict the catalog to articles with purchases in the pre-cutoff history.
 
 ## What is available for analysis?
 

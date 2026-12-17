@@ -1,20 +1,20 @@
 # Day 5 · How does purchase behavior vary with recency?
 
-The seven-day purchase rate was **18.72%** among shoppers who last bought 1–7 days earlier and **7.17%** among those who last bought 31–90 days earlier. The most recent group had the highest rate in all five development weeks.
+The seven-day purchase rate was **18.98%** among shoppers who last bought 1–7 days earlier and **7.26%** among those who last bought 31–90 days earlier. The most recent group had the highest rate in all seven development weeks.
 
-The most recent group accounted for **13.85% of eligible customer–weeks** (374,037 of 2,701,595) and **65.25% of repeat item labels** (20,874 of 31,990). Even in that group, only 9.51% of purchased item labels matched a prior article. Keep a source of previously unseen products in the candidate set for all three groups.
+The most recent group accounted for **14.22% of eligible customer–weeks** (537,430 of 3,780,485) and **63.66% of repeat item labels** (29,281 of 45,996). Even in that group, only 8.89% of purchased item labels matched a prior article. Keep a source of previously unseen products in the candidate set for all three groups.
 
-## Five weeks pooled
+## Seven weeks pooled
 
 | Days since purchase | Eligible customer–weeks | Buyer–weeks | Purchase rate | Item labels | Repeats | Repeat share |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1–7 | 374,037 | 70,014 | 18.72% | 219,506 | 20,874 | 9.51% |
-| 8–30 | 878,755 | 104,280 | 11.87% | 331,347 | 8,154 | 2.46% |
-| 31–90 | 1,448,803 | 103,827 | 7.17% | 339,256 | 2,962 | 0.87% |
+| 1–7 | 537,430 | 102,030 | 18.98% | 329,299 | 29,281 | 8.89% |
+| 8–30 | 1,237,236 | 147,975 | 11.96% | 480,689 | 12,047 | 2.51% |
+| 31–90 | 2,005,819 | 145,528 | 7.26% | 485,151 | 4,668 | 0.96% |
 
 The groups use the last purchase **before** each prediction date. One person can appear in a different group the next week. A rate change can therefore reflect a change in who qualifies. It does not measure a causal effect of showing recommendations.
 
-**What to test next.** In the two training weeks alone, repeat share was 9.68% in the 1–7 day group and 1.00% in the 31–90 day group. Compare the repeat-purchase rule (B1) with popularity (B0) by recency to see whether B1 helps recent shoppers more. Keep overall MAP@12 as the primary metric.
+**What to test next.** In the four training weeks alone, repeat share was 8.56% in the 1–7 day group and 1.09% in the 31–90 day group. Compare the repeat-purchase rule (B1) with popularity (B0) by recency to see whether B1 helps recent shoppers more. Keep overall MAP@12 as the primary metric.
 
 ## Weekly purchase rates
 
@@ -22,9 +22,15 @@ Divide buyers by eligible shoppers in the same group and week. The change column
 
 | Week starting | Days | Eligible | Change in eligible | Buyers | Purchase rate | Change (pp) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2020-08-12 | 1–7 | 74,833 | — | 14,116 | 18.86% | — |
-| 2020-08-12 | 8–30 | 181,920 | — | 20,854 | 11.46% | — |
-| 2020-08-12 | 31–90 | 288,637 | — | 19,560 | 6.78% | — |
+| 2020-07-29 | 1–7 | 80,591 | — | 16,331 | 20.26% | — |
+| 2020-07-29 | 8–30 | 183,022 | — | 23,528 | 12.86% | — |
+| 2020-07-29 | 31–90 | 272,679 | — | 21,618 | 7.93% | — |
+| 2020-08-05 | 1–7 | 82,802 | +2,211 | 15,685 | 18.94% | -1.32 |
+| 2020-08-05 | 8–30 | 175,459 | -7,563 | 20,167 | 11.49% | -1.36 |
+| 2020-08-05 | 31–90 | 284,337 | +11,658 | 20,083 | 7.06% | -0.86 |
+| 2020-08-12 | 1–7 | 74,833 | -7,969 | 14,116 | 18.86% | -0.08 |
+| 2020-08-12 | 8–30 | 181,920 | +6,461 | 20,854 | 11.46% | -0.03 |
+| 2020-08-12 | 31–90 | 288,637 | +4,300 | 19,560 | 6.78% | -0.29 |
 | 2020-08-19 | 1–7 | 71,094 | -3,739 | 13,128 | 18.47% | -0.40 |
 | 2020-08-19 | 8–30 | 181,480 | -440 | 21,190 | 11.68% | +0.21 |
 | 2020-08-19 | 31–90 | 290,736 | +2,099 | 20,277 | 6.97% | +0.20 |
@@ -46,9 +52,15 @@ An item label is a distinct customer–article pair within one week. A repeat re
 
 | Week starting | Days | Item labels | Repeats | Repeat share | Change (pp) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 2020-08-12 | 1–7 | 47,396 | 4,753 | 10.03% | — |
-| 2020-08-12 | 8–30 | 67,949 | 1,875 | 2.76% | — |
-| 2020-08-12 | 31–90 | 66,098 | 671 | 1.02% | — |
+| 2020-07-29 | 1–7 | 56,850 | 4,138 | 7.28% | — |
+| 2020-07-29 | 8–30 | 80,636 | 2,109 | 2.62% | — |
+| 2020-07-29 | 31–90 | 75,297 | 890 | 1.18% | — |
+| 2020-08-05 | 1–7 | 52,943 | 4,269 | 8.06% | +0.78 |
+| 2020-08-05 | 8–30 | 68,706 | 1,784 | 2.60% | -0.02 |
+| 2020-08-05 | 31–90 | 70,598 | 816 | 1.16% | -0.03 |
+| 2020-08-12 | 1–7 | 47,396 | 4,753 | 10.03% | +1.96 |
+| 2020-08-12 | 8–30 | 67,949 | 1,875 | 2.76% | +0.16 |
+| 2020-08-12 | 31–90 | 66,098 | 671 | 1.02% | -0.14 |
 | 2020-08-19 | 1–7 | 41,710 | 3,873 | 9.29% | -0.74 |
 | 2020-08-19 | 8–30 | 66,646 | 1,728 | 2.59% | -0.17 |
 | 2020-08-19 | 31–90 | 65,931 | 651 | 0.99% | -0.03 |
@@ -65,5 +77,5 @@ An item label is a distinct customer–article pair within one week. A repeat re
 ## Verification
 
 - The [DuckDB query](../../sql/03_segments.sql) uses common table expressions and window functions. It preserves all three groups for each week, including empty groups, and leaves rates undefined when their denominator is zero.
-- All 15 rows reconcile with the [Day 4 counts](../day-04/weekly_outcomes.md) for eligible shoppers, buyers, non-buyers, all item labels, repeat labels and new labels. The two training weeks and three validation weeks cover 2,701,595 customer–weeks and 890,109 item labels. The reserved week was excluded.
+- All 21 rows reconcile with the [Day 4 counts](../day-04/weekly_outcomes.md) for eligible shoppers, buyers, non-buyers, all item labels, repeat labels and new labels. The four training weeks and three validation weeks cover 3,780,485 customer–weeks and 1,295,139 item labels. The reserved week was excluded.
 - On Kaggle, [PyTorch on a Tesla T4](../../src/gpu_segments.py) calculated days since purchase from the dates, assigned groups and summed six counts independently of the SQL. The counts matched for all groups. The [reproduction instructions](../../README.md#reproduce-day-5-on-kaggle) generate a Parquet table and a JSON audit containing aggregates only.

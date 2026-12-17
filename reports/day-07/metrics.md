@@ -43,3 +43,5 @@ The [hand calculations](../../tests/test_day07.py) check ranks 12, 13, 200 and 2
 The [DuckDB integration test](../../tests/test_day04.py) runs the weekly label query for 100 fictional shoppers. Two of 20 buyers match its fixed list, so HitRate@12 is 10% and the purchase rate is 20%.
 
 When comparing a candidate generator with a ranker that only reorders its candidates, check that each buyer's Recall@200 stays fixed. A change would mean the comparison also changed retrieval or the evaluation inputs.
+
+For the eventual H versus B0 comparison, [paired_intervals](../../src/metrics.py) aligns the two score sets by buyer, then uses each draw for both AP and hit differences. It rejects a missing buyer and gives exactly zero for both intervals on identical lists. These checks use synthetic scores. The reserved week remains closed.

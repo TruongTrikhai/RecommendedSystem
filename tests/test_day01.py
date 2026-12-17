@@ -4,10 +4,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from src.day01 import average_precision, worked_example
-from src.protocol import CONFIG, load_config, recommendation, select_challenger, window
+from src.protocol import (BANDS, CONFIG, check_hybrid, fallback_groups, load_config,
+                          recommendation, select_candidates, select_challenger, window)
 
 
 class StudyCalendarTests(unittest.TestCase):
+    def test_four_train_weeks_and_cutoff(self):
+        calendar = load_config()["calendar"]
+        self.assertEqual(calendar["train"], [date(2020, 7, 29), date(2020, 8, 5),
+                                             date(2020, 8, 12), date(2020, 8, 19)])
+        self.assertEqual(window(calendar["train"][-1], calendar)[2], calendar["validation"][0])
+
     def test_holdout_boundaries(self):
         calendar = load_config()["calendar"]
         self.assertEqual(
@@ -66,15 +73,14 @@ class DecisionTests(unittest.TestCase):
         example = {
             "wins": 2,
             "map_delta_ci": (0.001, 0.003),
-            "hit_rate": 0.195,
-            "b0_hit_rate": 0.20,
-            "coverage": 0.38,
-            "b1_coverage": 0.40,
+            "hit_delta_ci": (0.01, 0.02),
+            "group_hit_deltas": dict.fromkeys(BANDS, -0.005),
+            "validation_passed": True,
         }
         return recommendation(self.config, **(example | changes))
 
-    def test_prefer_simpler_model_and_count_strict_wins(self):
-        self.assertEqual(select_challenger(self.scores, self.config), ("B1", 2))
+    def test_prefer_simpler_model(self):
+        self.assertEqual(select_challenger(self.scores, self.config), "B1")
 
     def test_cannot_use_an_extra_holdout_score_for_selection(self):
         self.scores["L"].append(1)
@@ -86,20 +92,67 @@ class DecisionTests(unittest.TestCase):
 
     def test_each_condition_is_required(self):
         for change in (
-            {"hit_rate": 0.1949},
-            {"coverage": 0.3799},
+            {"hit_delta_ci": (0.00999, 0.02)},
+            {"hit_delta_ci": (-0.002, 0.002)},
+            {"group_hit_deltas": {"1-7": 0.08, "8-30": 0, "31-90": -0.0051}},
             {"wins": 1},
             {"map_delta_ci": (0, 0.005)},
-            {"b1_coverage": 0},
+            {"validation_passed": False},
         ):
             with self.subTest(change=change):
                 self.assertEqual(self.decide(**change), "investigate")
 
     def test_negative_interval_retains_baseline(self):
         self.assertEqual(self.decide(map_delta_ci=(-0.005, -0.001)), "keep B0")
+        self.assertEqual(self.decide(hit_delta_ci=(-0.005, -0.001)), "keep B0")
+        self.assertEqual(self.decide(hit_delta_ci=(-0.005, 0)), "investigate")
 
     def test_reject_invalid_evidence(self):
         with self.assertRaises(ValueError):
             self.decide(map_delta_ci=(0.1, -0.1))
         with self.assertRaises(ValueError):
-            self.decide(hit_rate=float("nan"))
+            self.decide(hit_delta_ci=(float("nan"), 0.1))
+        with self.assertRaises(ValueError):
+            self.decide(group_hit_deltas={"1-7": 0})
+
+    def weeks(self):
+        return [{"week_start": d.isoformat(), "overall": {
+            "B0": {"MAP@12": .02, "HitRate@12": .1},
+            "B1": {"coverage": .4}, "H": {"coverage": .38, "HitRate@12": .095, "MAP@12": .03},
+            "B2": {"Recall@200": .2}, "C3": {"Recall@200": .21},
+        }, "segments": {g: {"B2": {"HitRate@12": .095}, "B0": {"HitRate@12": .1},
+                            "H": {"HitRate@12": .095}}
+                        for g in BANDS}} for d in self.config["calendar"]["validation"]]
+
+    def test_group_floor_uses_mean_delta_vs_b0(self):
+        weeks = self.weeks()
+        self.assertEqual(fallback_groups(weeks, "B2", self.config), ())
+        weeks[0]["segments"]["31-90"]["B2"]["HitRate@12"] = .094
+        self.assertEqual(fallback_groups(weeks, "B2", self.config), ("31-90",))
+        weeks[1]["segments"]["31-90"]["B2"]["HitRate@12"] = .096
+        self.assertEqual(fallback_groups(weeks, "B2", self.config), ())
+        weeks[2]["week_start"] = "2020-09-16"
+        with self.assertRaises(ValueError):
+            fallback_groups(weeks, "B2", self.config)
+
+    def test_wins_and_guardrails_apply_to_the_hybrid(self):
+        weeks = self.weeks()
+        weeks[0]["overall"]["H"]["MAP@12"] = .02
+        result = check_hybrid(weeks, self.config)
+        self.assertEqual(result["wins"], 2)
+        self.assertTrue(result["validation_passed"])
+        weeks[1]["segments"]["31-90"]["H"]["HitRate@12"] = .094
+        self.assertFalse(check_hybrid(weeks, self.config)["validation_passed"])
+        for field, value in (("coverage", .379), ("HitRate@12", .094)):
+            weeks = self.weeks()
+            weeks[0]["overall"]["H"][field] = value
+            self.assertFalse(check_hybrid(weeks, self.config)["validation_passed"])
+
+    def test_retrieval_requires_both_gain_and_two_strict_wins(self):
+        weeks = self.weeks()
+        self.assertEqual(select_candidates(weeks, self.config), "C3")
+        weeks[0]["overall"]["C3"]["Recall@200"] = .20
+        self.assertEqual(select_candidates(weeks, self.config), "B2")
+        weeks[1]["overall"]["C3"]["Recall@200"] = .20
+        weeks[2]["overall"]["C3"]["Recall@200"] = .30
+        self.assertEqual(select_candidates(weeks, self.config), "B2")

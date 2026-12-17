@@ -8,16 +8,21 @@ import duckdb
 from .baselines import build_lists
 from .day02 import development_transactions
 from .metrics import evaluate_week
-from .protocol import load_config, window
-
-
-BANDS = ("1-7", "8-30", "31-90")
+from .protocol import BANDS, load_config, window
 
 
 def band(days):
     if not 1 <= days <= 90:
         raise ValueError("Customer outside the 90-day cohort")
     return "1-7" if days <= 7 else "8-30" if days <= 30 else "31-90"
+
+
+def hybrid_rankings(users, recency, baseline, challenger, fallback):
+    """Route a fixed scoring cohort using pre-cutoff recency only."""
+    if not set(fallback) <= set(BANDS):
+        raise ValueError("Unknown fallback group")
+    return {u: baseline[u] if band(recency[u]) in fallback else challenger[u]
+            for u in users}
 
 
 def checked_labels(db, cutoff, recency):

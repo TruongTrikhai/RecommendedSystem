@@ -1,4 +1,4 @@
-"""Summarize the five development weeks by pre-prediction purchase recency."""
+"""Summarize development weeks by pre-prediction purchase recency."""
 
 import argparse
 import json

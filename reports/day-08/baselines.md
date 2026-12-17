@@ -1,6 +1,6 @@
 # Who benefits from putting past purchases first?
 
-**Keep the purchase-history rule (B1) as the benchmark for the next model.** It beat seven-day bestsellers (B0) on MAP@12 in all three validation weeks. The gain was concentrated among recent buyers. For shoppers whose last purchase was 31–90 days earlier, B1 matched fewer buyers in every week.
+**Keep B1 as the reference for catalog coverage.** It beat seven-day bestsellers (B0) on MAP@12 in all three validation weeks. The gain was concentrated among recent buyers. For shoppers whose last purchase was 31–90 days earlier, B1 matched fewer buyers in every week. Its mean shortfall of 0.95 percentage points exceeds the 0.5-point limit added [after validation](../day-01/brief.md#decision-protocol). If B1 wins model selection, this group will receive B0.
 
 ![Compared with bestsellers, B1 matched 155.8 more buyers per 1,000 in the 1–7 day group, 12.0 more in the 8–30 day group and 9.5 fewer in the 31–90 day group.](hit_rate.png)
 
@@ -51,7 +51,7 @@ The paired counts below show exactly who gained or lost a match. Each buyer–we
 | 31–90 days | 63,990 | 1,279 | 1,887 | −608 |
 | **All** | **168,996** | **12,502** | **5,714** | **+6,788** |
 
-In the 31–90 day group, mean MAP@12 rose by just 0.00049 while HitRate@12 fell by 0.95 pp. A list can rank some correct items higher while reaching fewer buyers. Treat this group comparison as exploratory. The [decision rule](../day-01/brief.md#decision-rule-set-before-analysis) applies to the overall reserved-week result.
+In the 31–90 day group, mean MAP@12 rose by just 0.00049 while HitRate@12 fell by 0.95 pp. A list can rank some correct items higher while matching fewer buyers. This exploratory finding motivated the [group checks](../day-01/brief.md#decision-protocol). The primary reserved comparison remains H versus B0 overall.
 
 **Next comparison.** B1 found only 20.37% of each buyer's purchases on average within 200 candidates. Test whether adding items bought together on the same day (B2) improves retrieval at the same 200-item limit. Count both new matches and matches displaced by those additions, especially for the 31–90 day group.
 

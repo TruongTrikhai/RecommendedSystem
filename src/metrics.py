@@ -2,6 +2,7 @@
 
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from random import Random
 from statistics import fmean
 
 
@@ -12,6 +13,40 @@ class BuyerScore:
     ap: float
     recall: float
     hit: bool
+
+
+def paired_intervals(hybrid: Mapping[str, BuyerScore], baseline: Mapping[str, BuyerScore],
+                     inference: dict) -> dict:
+    """Bootstrap H minus B0 in a single week. Resample the same buyers for both metrics."""
+    if not hybrid or hybrid.keys() != baseline.keys():
+        raise ValueError("Expected the same nonempty buyer cohort on both sides.")
+    pairs = [(hybrid[u].ap - baseline[u].ap, hybrid[u].hit - baseline[u].hit)
+             for u in sorted(hybrid)]
+    draws = inference["paired_resamples"]
+    confidence = inference["confidence_level"]
+    if draws < 2 or not 0 < confidence < 1:
+        raise ValueError("Invalid bootstrap settings.")
+    rng = Random(inference["seed"])
+    maps, hits = [], []
+    for _ in range(draws):
+        sample = rng.choices(pairs, k=len(pairs))
+        maps.append(fmean(ap for ap, _ in sample))
+        hits.append(fmean(hit for _, hit in sample))
+
+    def interval(values):
+        values.sort()
+        alpha = (1 - confidence) / 2
+
+        def percentile(q):
+            pos = (draws - 1) * q
+            left = int(pos)
+            right = min(left + 1, draws - 1)
+            return values[left] + (pos - left) * (values[right] - values[left])
+
+        return percentile(alpha), percentile(1 - alpha)
+
+    return {"map_delta": fmean(ap for ap, _ in pairs), "map_delta_ci": interval(maps),
+            "hit_delta": fmean(hit for _, hit in pairs), "hit_delta_ci": interval(hits)}
 
 
 def _items(values: Iterable[str]) -> set[str]:

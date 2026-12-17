@@ -44,7 +44,8 @@ class SegmentTests(unittest.TestCase):
                 "buyers": buyers, "non_buyers": eligible - buyers,
                 "distinct_items": items, "repeat_items": repeat, "new_items": items - repeat,
             })
-        self.audit = {"weeks": refs, "rows_after": 28, "item_labels": 30}
+        self.audit = {"weeks": refs, "rows_after": sum(w["eligible"] for w in refs),
+                      "item_labels": sum(w["distinct_items"] for w in refs)}
 
     def run_report(self):
         self.db.table("records").write_parquet(str(self.root / "weekly_outcomes.parquet"))
@@ -53,7 +54,7 @@ class SegmentTests(unittest.TestCase):
 
     def test_boundaries_and_denominators(self):
         report = self.run_report()
-        self.assertEqual(len(report["segments"]), 15)
+        self.assertEqual(len(report["segments"]), 21)
         first, middle, late = report["segments"][:3]
         self.assertEqual([r["eligible"] for r in (first, middle, late)], [2, 2, 2])
         self.assertEqual([r["buyers"] for r in (first, middle, late)], [2, 0, 1])
@@ -65,7 +66,7 @@ class SegmentTests(unittest.TestCase):
         self.assertEqual(late["purchase_rate"], 0.5)
         self.assertEqual(late["repeat_share"], 0)
         self.assertAlmostEqual(first["cohort_share"], 1 / 3)
-        self.assertEqual((report["customer_weeks"], report["item_labels"]), (28, 30))
+        self.assertEqual((report["customer_weeks"], report["item_labels"]), (40, 44))
 
     def test_lag_in_percentage_points_and_empty_group(self):
         rows = self.run_report()["segments"]
@@ -85,7 +86,7 @@ class SegmentTests(unittest.TestCase):
     def test_lag_does_not_bridge_a_calendar_gap(self):
         self.db.execute("""
             CREATE VIEW weekly_outcomes AS SELECT * FROM records
-            WHERE week_start != DATE '2020-08-19'
+            WHERE week_start != DATE '2020-08-05'
         """)
         rows = self.db.sql(SQL.read_text(encoding="utf-8")).fetchall()
         self.assertEqual(rows[3][-3:], (None, None, None))

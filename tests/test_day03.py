@@ -20,14 +20,15 @@ class CustomerWeekTests(unittest.TestCase):
         self.dev.parent.mkdir()
         self.output = self.root / "out"
         self.calendar = load_config()["calendar"]
-        self.start = date(2020, 8, 12)
+        self.start = self.calendar["train"][0]
+        end = (self.calendar["holdout"] - self.start).days
         self.events = [
             ("exact", -90), ("exact", -90), ("outside", -91), ("today", 0),
             ("repeat", -7), ("repeat", -7), ("repeat", -1), ("repeat", 0),
-            ("new", 7), ("future", 35),
+            ("new", 7), ("future", end),
         ]
         # A daily shopper ensures complete date coverage through September 15.
-        self.events += [("daily", day) for day in range(-90, 35)]
+        self.events += [("daily", day) for day in range(-90, end)]
         self.write_source(self.events)
 
     def write_source(self, events):
@@ -44,8 +45,7 @@ class CustomerWeekTests(unittest.TestCase):
         with duckdb.connect() as db:
             rows = db.read_parquet(str(self.output / "customer_week.parquet")).fetchall()
         expected = []
-        for i, split in enumerate(["train", "train", "validation", "validation",
-                                   "validation", "holdout_history"]):
+        for i, split in enumerate(["train"] * 4 + ["validation"] * 3 + ["holdout_history"]):
             cutoff = self.start + timedelta(days=i * 7)
             for customer in {name for name, _ in self.events}:
                 ages = {i * 7 - day for name, day in self.events

@@ -5,12 +5,35 @@ from fractions import Fraction
 from itertools import combinations, permutations, product
 
 from src.day07 import example
-from src.metrics import BuyerScore, average_precision, evaluate_week
+from src.metrics import BuyerScore, average_precision, evaluate_week, paired_intervals
 from src.protocol import load_config
 
 
 RANKING = load_config()["ranking"]
 CUTOFFS = {name: RANKING[name] for name in ("display_k", "candidate_k")}
+
+
+class PairedIntervalTests(unittest.TestCase):
+    def test_same_scores_have_zero_effect_even_in_reverse_order(self):
+        scores = {"a": BuyerScore(1, 1, True), "b": BuyerScore(0, 0, False)}
+        other = dict(reversed(list(scores.items())))
+        result = paired_intervals(scores, other, load_config()["inference"])
+        for metric in ("map", "hit"):
+            self.assertEqual(result[metric + "_delta"], 0)
+            self.assertEqual(result[metric + "_delta_ci"], (0, 0))
+
+    def test_bootstrap_pairs_by_id_and_preserves_joint_differences(self):
+        settings = load_config()["inference"]
+        miss, hit = BuyerScore(0, 0, False), BuyerScore(.5, 1, True)
+        base, h = {"a": miss, "b": miss}, {"b": hit, "a": miss}
+        result = paired_intervals(h, base, settings)
+        self.assertEqual(result["hit_delta"], .5)
+        self.assertEqual(result["map_delta"], .25)
+        self.assertEqual(result["map_delta_ci"], (0, .5))
+        self.assertEqual(result["hit_delta_ci"], (0, 1))
+        self.assertEqual(result, paired_intervals(h, base, settings))
+        with self.assertRaises(ValueError):
+            paired_intervals({"a": hit}, base, settings)
 
 
 class BuyerMetricTests(unittest.TestCase):

@@ -48,6 +48,8 @@ Both implementations share the Day 2 Parquet data and project configuration. Thi
 
 The private Kaggle run took 185.39 seconds for the audit. Peak process memory was 4.64 GiB, including Python and DuckDB. The 4 GB limit applies to DuckDB's memory manager. Peak allocated PyTorch tensors on the Tesla T4 used 4.21 MiB. These are separate measurements from one run.
 
-At 200 candidates per eligible shopper, this week alone would produce 107,511,200 candidate rows. For feature engineering, process one week at a time and write batches to private Parquet files. Check the customer–week–article key before joining labels.
+This audit checked all 537,556 eligible shoppers. At 200 candidates each, storing every list would create 107,511,200 rows. For offline training and scoring, materialize `candidate_week` only for the 53,384 eligible buyers, at most **10,676,800 rows** for this week. The three validation weeks together need at most 33,799,200 rows. A live system must serve all eligible shoppers.
+
+Build the catalog, popularity and co-purchases from the full pre-cutoff history. Limit storage by processing one week at a time and writing private Parquet batches. Check the customer–week–article key before attaching item labels. Keep every scored buyer, even with zero matches, and measure coverage over the same buyers. When changing label-week transactions to test for leakage, compare features and rankings on a fixed cohort with fixed model weights. Separately check that pre-cutoff eligibility is unchanged.
 
 [Aggregate audit](week_audit.json) · [Run instructions](../../README.md#reproduce-the-day-10-audit)

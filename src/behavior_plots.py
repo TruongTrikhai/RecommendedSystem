@@ -46,7 +46,7 @@ def purchase_figure(summary):
              f"TRAINING     ·     {start:%d %b} – {end:%d %b %Y}",
              "Recent shoppers bought again more often",
              f"{n:,} eligible customer–weeks from {ci['distinct_customers']:,} shoppers. "
-             "Each shopper can contribute up to two weeks.")
+             f"Each shopper can contribute up to {len(train)} weeks.")
     _label(fig, .045, .673, "LAST PURCHASE", 10, MUTED, True)
     _label(fig, .258, .673, "SHARE WHO BOUGHT IN THE NEXT 7 DAYS", 10, MUTED, True)
     _label(fig, .871, .673, f"{ci['confidence_level']:.0%} INTERVAL", 10, MUTED, True, "center")
@@ -94,8 +94,10 @@ def repeat_figure(summary):
         fig.add_artist(Line2D([x, x+.023], [.707, .707], marker=MARKERS[i], color=COLORS[i],
                               markevery=[0], linewidth=2.3, markersize=7))
         _label(fig, x+.033, .707, band.replace("-", "–") + " days", 11.5, INK, True)
-    # Keep the validation trajectories separate from the two exploratory weeks.
-    for split, left, width in (("train", .153, .305), ("validation", .493, .462)):
+    # Give each week equal space and leave a gap between the two periods.
+    train_width = .767 * sum(w["split"] == "train" for w in weeks) / len(weeks)
+    for split, left, width in (("train", .153, train_width),
+                               ("validation", .188 + train_width, .767 - train_width)):
         subset = [w for w in weeks if w["split"] == split]
         ax = fig.add_axes([left, .302, width, .312], facecolor="#F4F8F9")
         _label(fig, left + width/2, .643, "TRAINING" if split == "train" else "VALIDATION",

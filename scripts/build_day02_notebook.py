@@ -68,7 +68,7 @@ date boundaries and row conservation. Keep this notebook and its outputs private
         "language": "python",
         "kernel_type": "notebook",
         "is_private": True,
-        "enable_gpu": False,
+        "enable_gpu": True,
         "enable_internet": False,
         "competition_sources": ["h-and-m-personalized-fashion-recommendations"],
         "dataset_sources": [],

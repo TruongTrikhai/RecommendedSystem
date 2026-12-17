@@ -14,7 +14,9 @@ Adding same-day co-purchases to the purchase-history rule improved **Recall@200 
 | B1 · Past purchases first | 0.02767 | 10.17% | 20.37% |
 | B2 · Add co-purchases | **0.02836** | **10.44%** | **21.67%** |
 
-Scores average three validation weeks equally. The next ranking experiment will use the same candidates as B2.
+Scores average three validation weeks equally. Compare B2 with an expanded candidate source (C3) before training the ranker. The [decision protocol](reports/day-01/brief.md#decision-protocol) records the changes made after validation and before Test.
+
+**The fallback missed the coverage target.** Using B0 for the 31–90 day group and B2 elsewhere raised offline HitRate@12 from 10.44% to 10.95%. The mixed lists retained only 91.44% of B1's catalog coverage against a 95% minimum. [See the exploratory replay](reports/day-09/copurchases.md#replaying-the-fallback). The final policy is still open.
 
 **Independent check.** For September 9–15, a separate Python implementation reproduced all 1,612,668 ordered lists and 160,152 buyer–method score sets. That week, **25.88% of buyers** had no purchases in the previous 90 days and fell outside the personalized comparison. [Review the audit, denominators and memory use](reports/day-10/audit.md).
 
@@ -28,23 +30,23 @@ The comparison covers 168,996 buyer–weeks. The reserved week remains closed. [
 
 ## What purchase history can tell us
 
-![Training weeks, August 12–25, 2020. Seven-day purchase rates declined from 18.67% to 6.88% as the time since the previous purchase increased.](reports/day-06/purchase_rate.png)
+![Training weeks, July 29–August 25, 2020. Seven-day purchase rates declined from 19.16% to 7.18% as the time since the previous purchase increased.](reports/day-06/purchase_rate.png)
 
-Recent shoppers often returned to buy something different. In the two training weeks, **90.32% of the items they bought** were absent from their own 90-day purchase history, counting each article once per shopper per week. This motivated the comparison with co-purchases.
+Recent shoppers often returned to buy something different. In the four training weeks, **91.44% of the items they bought** were absent from their own 90-day purchase history, counting each article once per shopper per week. This motivated the comparison with co-purchases.
 
 [Explore the notebook](notebooks/01_customer_behavior.ipynb) · [View the weekly repeat chart and analysis](reports/day-06/customer_behavior.md)
 
 ## Study progress
 
-**Study design.** The [decision brief](reports/day-01/brief.md), [configuration](config.toml), and [decision rules](src/protocol.py) define the comparison before model fitting.
+**Study design.** The [decision brief](reports/day-01/brief.md), [configuration](config.toml), and [decision rules](src/protocol.py) document the initial design and the amendments made after observing validation scores. An A/B proposal requires a lower 95% confidence bound of at least +1 percentage point for the HitRate gain on Test, alongside the MAP and recency checks.
 
 **Data preparation.** The [Day 2 audit](reports/day-02/data_quality.md) covers Parquet conversion, reference keys, missing values, repeated purchases, and separation of the reserved week.
 
 **Customer history.** The [weekly SQL](sql/01_customer_week.sql) calculates purchase frequency and recency at each prediction date. The [Day 3 checks](reports/day-03/customer_week.md) cover eligibility, the 90-day boundary and independent GPU verification.
 
-**Seven-day purchases.** The [Day 4 analysis](reports/day-04/weekly_outcomes.md) finds that 3.59% of purchased customer–item pairs across five development weeks repeat an exact article from the previous 90 days. The [label query](sql/02_weekly_outcomes.sql) preserves customers who made no purchase.
+**Seven-day purchases.** The [Day 4 analysis](reports/day-04/weekly_outcomes.md) finds that 3.55% of purchased customer–item pairs across seven development weeks repeat an exact article from the previous 90 days. The [label query](sql/02_weekly_outcomes.sql) preserves customers who made no purchase.
 
-**Customer segments.** Shoppers who last bought 1–7 days earlier accounted for 13.85% of eligible customer–weeks and 65.25% of repeat item labels. The [Day 5 report](reports/day-05/segments.md) compares all three groups by week and explains why a growing group can have more buyers even as its purchase rate falls.
+**Customer segments.** Shoppers who last bought 1–7 days earlier accounted for 14.22% of eligible customer–weeks and 63.66% of repeat item labels. The [Day 5 report](reports/day-05/segments.md) compares all three groups by week and explains why a growing group can have more buyers even as its purchase rate falls.
 
 **Ranking metrics.** The [weekly evaluator](src/metrics.py) scores any ordered list against the same eligible cohort and catalog. The [Day 7 hand calculation](reports/day-07/metrics.md) shows how reordering a fixed set of candidates can improve MAP@12 while HitRate@12 and Recall@200 stay unchanged. All ranking examples use synthetic purchases.
 
@@ -70,13 +72,16 @@ The Day 7 example moves one purchased item from rank 13 to rank 2 for a single s
 | B0 · Popularity | How far can the same 12 bestsellers take us? Rank items by distinct buyers over the previous seven days. |
 | B1 · Repeat purchases | Prioritize recently purchased items and fill remaining slots with bestsellers. |
 | B2 · Co-purchases | Add items that other shoppers bought together on the same day. Keep up to 200 unique candidates. |
-| L · Learned ranking | Use LightGBM LambdaRank to reorder the exact B2 candidates. This isolates the effect of ranking. |
+| C3 · Expanded pool | Add variants sharing a product code and seven-day bestsellers by age group. Fix source quotas on training data within 200 slots. |
+| L · Learned ranking | Reorder the selected B2 or C3 candidates with LightGBM LambdaRank. Compare against the rule on the identical pool. |
 
-Select one challenger on three validation weeks. Compare it against B0 on one reserved week. Report ranking quality alongside the number of buyers reached and the range of products shown.
+Promote C3 only with a mean Recall@200 gain of at least one percentage point over B2 and a strict gain in at least two of three validation weeks. Select B1, B2 or L by mean weekly MAP@12. Use B0 for any recency group losing more than 0.5 percentage points of HitRate@12 versus B0. Recompute the resulting policy H's overall scores and catalog coverage before freezing it. The primary reserved comparison is H versus B0.
+
+Build features only from the preceding 90 days. Keep the full eligible population for purchase rates and historical aggregates. Store offline candidate rows only for eligible buyers and attach item labels after retrieval. A live recommender must score everyone eligible. The [Day 10 audit](reports/day-10/audit.md#memory-and-runtime) explains the different row counts.
 
 | Stage | Week starts in 2020 | Purpose |
 | --- | --- | --- |
-| Training | Aug 12, Aug 19 | Construct historical features and labels for the ranker. |
+| Training | Jul 29, Aug 5, Aug 12, Aug 19 | Construct historical features and labels for the ranker. |
 | Validation | Aug 26, Sep 2, Sep 9 | Compare configurations using equally weighted weeks. |
 | Holdout | Sep 16 | Evaluate the frozen comparison once, through Sep 22. |
 
@@ -91,11 +96,11 @@ Use a Kaggle account with access to the [competition](https://www.kaggle.com/com
 ```sh
 python -m pip install -r requirements-kaggle.txt
 python scripts/build_day02_notebook.py --owner YOUR_USERNAME
-kaggle kernels push -p artifacts/kaggle/day02 -t 1800
+kaggle kernels push -p artifacts/kaggle/day02 --accelerator NvidiaTeslaT4 -t 1800
 kaggle kernels status YOUR_USERNAME/hm-personalization-day-02
 ```
 
-The builder packages only the configuration and Python modules used for ingestion. The notebook attaches the three required competition CSVs, runs on CPU with internet disabled, and writes to `/kaggle/working/hm_day02/`. Keep the outputs private. Download just the audit with the following command.
+The builder packages only the configuration and Python modules used for ingestion. The notebook attaches the three required competition CSVs, requests a T4 with internet disabled, uses CPU for DuckDB ingestion, and writes to `/kaggle/working/hm_day02/`. Keep the outputs private. Download just the audit with the following command.
 
 ```sh
 kaggle kernels output YOUR_USERNAME/hm-personalization-day-02 -p artifacts/day02 --file-pattern 'quality[.]json$'
@@ -111,10 +116,10 @@ Run from the repository root after the private Day 2 notebook has completed. The
 python -m scripts.build_day03_notebook --owner YOUR_USERNAME
 kaggle kernels push -p artifacts/kaggle/day03 --accelerator NvidiaTeslaT4 -t 1200
 kaggle kernels status YOUR_USERNAME/hm-personalization-day-03
-kaggle kernels output YOUR_USERNAME/hm-personalization-day-03 -p artifacts/day03 --file-pattern 'weekly_audit[.]json$'
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-03 -p artifacts/v3/day03 --file-pattern 'weekly_audit[.]json$'
 ```
 
-Wait for the run to complete before downloading the audit. The notebook uses DuckDB for SQL and requires CUDA for the [independent check](src/gpu_check.py). A missing GPU or any mismatch stops the run. The private output is `hm_day03/customer_week.parquet`. The September 16 snapshot contains only pre-cutoff features. Use the two training dates for initial behavioral analysis.
+Wait for the run to complete before downloading the audit. The notebook uses DuckDB for SQL and requires CUDA for the [independent check](src/gpu_check.py). A missing GPU or any mismatch stops the run. The private output is `hm_day03/customer_week.parquet`. The September 16 snapshot contains only pre-cutoff features. Use the four training dates for initial behavioral analysis.
 
 ### Reproduce Day 4 on Kaggle
 
@@ -129,7 +134,7 @@ kaggle kernels status YOUR_USERNAME/hm-personalization-day-04
 After completion, download the aggregate audit.
 
 ```sh
-kaggle kernels output YOUR_USERNAME/hm-personalization-day-04 -p artifacts/day04 --file-pattern 'outcomes_audit[.]json$'
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-04 -p artifacts/v3/day04 --file-pattern 'outcomes_audit[.]json$'
 ```
 
 Use `hm_day04/weekly_outcomes.parquet` to count eligible shoppers and buyers. Use `hm_day04/weekly_items.parquet` for the purchased article IDs, including items that a future candidate generator might miss. Keep the seven-day outcomes out of model inputs.
@@ -144,10 +149,10 @@ kaggle kernels push -p artifacts/kaggle/day05 --accelerator NvidiaTeslaT4 -t 120
 kaggle kernels status YOUR_USERNAME/hm-personalization-day-05
 ```
 
-After completion, download the aggregate audit to review the 15 rows.
+After completion, download the aggregate audit to review the 21 rows.
 
 ```sh
-kaggle kernels output YOUR_USERNAME/hm-personalization-day-05 -p artifacts/day05 --file-pattern 'segments_audit[.]json$'
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-05 -p artifacts/v3/day05 --file-pattern 'segments_audit[.]json$'
 ```
 
 The output `hm_day05/segments.parquet` contains one row per prediction date and recency group. Rates are fractions. Changes ending in `_pp` are percentage points. The first week has no previous-week comparison.
@@ -161,7 +166,7 @@ python -m pip install -r requirements-eda.txt
 python -m src.behavior_plots
 ```
 
-To recompute the customer bootstrap, use the private Day 4 and Day 5 outputs on Kaggle. The GPU resamples customers across the two training weeks. Matplotlib renders the figures locally.
+To recompute the customer bootstrap, use the private Day 4 and Day 5 outputs on Kaggle. The GPU resamples customers across the four training weeks. Matplotlib renders the figures locally.
 
 ```sh
 python -m scripts.build_day06_notebook --owner YOUR_USERNAME
@@ -172,7 +177,7 @@ kaggle kernels status YOUR_USERNAME/hm-personalization-day-06
 After completion, download the aggregate results and compare them with the [public summary](reports/day-06/behavior_summary.json).
 
 ```sh
-kaggle kernels output YOUR_USERNAME/hm-personalization-day-06 -p artifacts/day06 --file-pattern 'behavior_summary[.]json$'
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-06 -p artifacts/v3/day06 --file-pattern 'behavior_summary[.]json$'
 ```
 
 ### Reproduce Day 8 on Kaggle
@@ -203,10 +208,10 @@ kaggle kernels push -p artifacts/kaggle/day09 --accelerator NvidiaTeslaT4 -t 120
 kaggle kernels status YOUR_USERNAME/hm-personalization-day-09
 ```
 
-After completion, download the aggregate results. Compare `artifacts/day09/hm_day09/copurchases.json` with the [published totals](reports/day-09/copurchases.json). The `only_B2` count tracks purchases recovered and `only_B1` tracks purchases displaced. Each customer–article pair counts once per week.
+After completion, download the aggregate results. Compare `artifacts/v3/day09/hm_day09/copurchases.json` with the [published totals](reports/day-09/copurchases.json). The `only_B2` count tracks purchases recovered and `only_B1` tracks purchases displaced. Each customer–article pair counts once per week.
 
 ```sh
-kaggle kernels output YOUR_USERNAME/hm-personalization-day-09 -p artifacts/day09 --file-pattern 'copurchases[.]json$'
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-09 -p artifacts/v3/day09 --file-pattern 'copurchases[.]json$'
 ```
 
 To redraw the gains and losses from the published aggregates, install `requirements-eda.txt` and run `python -m src.copurchase_plot`.

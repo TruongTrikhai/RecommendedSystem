@@ -120,7 +120,10 @@ class BaselineTests(unittest.TestCase):
             (root / "development").mkdir()
             (root / "sealed").mkdir()
             (root / "sealed/transactions.parquet").write_bytes(b"never read this partition")
-            self.events([("steady", "01", day) for day in range(-104, 21)])
+            cal = self.config["calendar"]
+            first = (cal["train"][0] - self.start).days - cal["history_days"]
+            self.events([("steady", "01", day)
+                         for day in range(first, (cal["holdout"] - self.start).days)])
             self.events([("once", "02", -90), ("once", "99", 0), ("once", "99", 0)])
             self.db.table("development").write_parquet(str(root / "development/transactions.parquet"))
             with duckdb.connect() as db:

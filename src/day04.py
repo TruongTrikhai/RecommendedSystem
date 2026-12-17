@@ -1,4 +1,4 @@
-"""Attach seven-day purchase labels to the five development snapshots."""
+"""Attach seven-day purchase labels to the development snapshots."""
 
 import argparse
 import json
@@ -82,13 +82,22 @@ def audit(db, before):
     """).fetchone()
     if items != unique_items or items != sum(row[5] for row in results):
         raise ValueError("Duplicate or missing item labels")
+    # The share outside the cohort uses all buyers in the week as denominator.
+    # Keep this separate from the cohort-only labels and ranking metrics.
+    all_buyers = dict(db.execute("""
+        SELECT w.week_start, count(DISTINCT t.customer_id)
+        FROM study_weeks AS w LEFT JOIN transactions AS t
+          ON t.t_dat >= w.week_start AND t.t_dat < w.label_end
+        GROUP BY w.week_start
+    """).fetchall())
     weeks = []
     for start, split, n, _, buyers, total, repeat, new, invalid in results:
-        if invalid:
+        if invalid or buyers > all_buyers[start]:
             raise ValueError(f"Inconsistent purchase flags or item totals for {start}")
         weeks.append({
             "week_start": start.isoformat(), "split": split, "eligible": n,
             "buyers": buyers, "non_buyers": n - buyers, "distinct_items": total,
+            "outside_buyers": all_buyers[start] - buyers,
             "repeat_items": repeat, "new_items": new,
         })
     return {

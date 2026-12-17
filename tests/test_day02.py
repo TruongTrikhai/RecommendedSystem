@@ -9,6 +9,7 @@ import duckdb
 
 from scripts.build_day02_notebook import build
 from src.day02 import development_transactions, prepare
+from src.protocol import load_config, window
 
 
 class PreparationTests(unittest.TestCase):
@@ -24,9 +25,11 @@ class PreparationTests(unittest.TestCase):
             ["0001234567", "Shirt, blue"],
             ["0000000042", "Coat"],
         ])
+        calendar = load_config()["calendar"]
+        start = window(calendar["train"][0], calendar)[0]
         self.rows = [
             ["t_dat", "customer_id", "article_id", "price", "sales_channel_id"],
-            ["2020-05-14", "A", "0001234567", 0.01, 1],
+            [start.isoformat(), "A", "0001234567", 0.01, 1],
             ["2020-09-15", "B", "0000000042", 0.02, 2],
             ["2020-09-15", "B", "0000000042", 0.02, 2],
             ["2020-09-15", "B", "0000000042", 0.02, 1],
@@ -124,7 +127,7 @@ class PreparationTests(unittest.TestCase):
         build("owner", dest)
         metadata = json.loads((dest / "kernel-metadata.json").read_text())
         self.assertTrue(metadata["is_private"])
-        self.assertFalse(metadata["enable_gpu"])
+        self.assertTrue(metadata["enable_gpu"])
         self.assertFalse(metadata["enable_internet"])
         notebook = json.loads((dest / metadata["code_file"]).read_text())
         files = [cell["source"][0].strip() for cell in notebook["cells"]

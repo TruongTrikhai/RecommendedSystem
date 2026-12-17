@@ -13,11 +13,25 @@ import duckdb
 from scripts.build_day09_notebook import FILES, build
 from src.baselines import build_lists
 from src.copurchase import build_neighbors, merge_candidates, related_items
+from src.day08 import hybrid_rankings
 from src.day09 import retrieval_counts, score_week
-from src.protocol import load_config
+from src.metrics import evaluate_week
+from src.protocol import check_hybrid, fallback_groups, load_config
 
 
 class CoPurchaseTests(unittest.TestCase):
+    def test_hybrid_coverage_uses_the_union_shown_to_buyers(self):
+        history = {"a": ["x"], "b": ["y"], "c": ["z"], "d": ["w"]}
+        labels = {"a": ["x"], "b": ["y"], "c": ["z"]}
+        recency = {"a": 7, "b": 30, "c": 31, "d": 90}
+        baseline = dict.fromkeys(history, ["x"])
+        lists = hybrid_rankings(labels, recency, baseline, history, ("31-90",))
+        self.assertEqual(lists, {"a": ["x"], "b": ["y"], "c": ["x"]})
+        metrics, _ = evaluate_week(history, labels, lists, display_k=12, candidate_k=200)
+        self.assertEqual(metrics["distinct_shown"], 2)
+        self.assertEqual(metrics["coverage"], 2 / 4)
+        self.assertAlmostEqual(metrics["HitRate@12"], 2 / 3)
+
     def setUp(self):
         self.config = load_config()
         self.t = self.config["calendar"]["validation"][0]
@@ -153,6 +167,29 @@ class CoPurchaseTests(unittest.TestCase):
 
 
 class PublishedRetrievalTests(unittest.TestCase):
+    def test_replay_checks_the_actual_group_policy_and_top_lists(self):
+        weeks, config = self.report["weeks"], load_config()
+        replay = self.report["exploratory_replay"]
+        for model in ("B1", "B2"):
+            self.assertEqual(fallback_groups(weeks, model, config), ("31-90",))
+        self.assertEqual(replay["fallback"], ["31-90"])
+        self.assertEqual(replay["challenger"], "B2")
+        self.assertEqual({**replay, **check_hybrid(weeks, config)}, replay)
+        for old, week in zip(self.day08["weeks"], weeks, strict=True):
+            total = week["overall"]
+            self.assertEqual(total["B0"], old["overall"]["B0"])
+            self.assertEqual(week["gpu_check"]["H"]["verified_buyers"], total["buyers"])
+            self.assertEqual(total["H"]["catalog_size"], total["B1"]["catalog_size"])
+            self.assertEqual(total["H"]["coverage"],
+                             total["H"]["distinct_shown"] / total["H"]["catalog_size"])
+            for name, group in week["segments"].items():
+                expected = "B0" if name in replay["fallback"] else "B2"
+                self.assertEqual(group["H"], group[expected])
+            for metric in ("MAP@12", "HitRate@12", "Recall@200"):
+                self.assertAlmostEqual(total["H"][metric], sum(
+                    g["buyers"] * g["H"][metric] for g in week["segments"].values()
+                ) / total["buyers"])
+
     @classmethod
     def setUpClass(cls):
         reports = Path(__file__).resolve().parents[1] / "reports"

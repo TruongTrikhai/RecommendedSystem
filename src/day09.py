@@ -8,9 +8,14 @@ import duckdb
 from .baselines import build_lists
 from .copurchase import build_neighbors, merge_candidates
 from .day02 import development_transactions
-from .day08 import BANDS, band, checked_labels, comparison
+from .day08 import BANDS, band, checked_labels, comparison, hybrid_rankings
 from .metrics import evaluate_week
-from .protocol import load_config, window
+from .protocol import check_hybrid, fallback_groups, load_config, window
+
+
+# Exploratory replay of the previously observed B2 versus B0 group differences.
+# This scenario is checked against all three weeks below. L has not been selected.
+REPLAY_FALLBACK = ("31-90",)
 
 
 def retrieval_counts(users, labels, lists):
@@ -39,7 +44,7 @@ def score_week(db, cutoff, config, *, verify_gpu=False):
     keys = (f"MAP@{k}", f"HitRate@{k}", f"Recall@{pool}")
     neighbors = build_neighbors(db, cutoff, config)
     history, recency, lists = build_lists(db, cutoff, config)
-    del lists["B0"]
+    b0 = lists.pop("B0")
     seeds = config["copurchase"]["recent_seeds"]
     lists["B2"] = {
         u: merge_candidates(items, lists["B1"][u], neighbors, seeds, pool)
@@ -52,8 +57,9 @@ def score_week(db, cutoff, config, *, verify_gpu=False):
         if sizes[name][1] > pool:
             raise ValueError("Candidate budget exceeded")
     labels = checked_labels(db, cutoff, recency)
+    replay = hybrid_rankings(labels, recency, b0, lists["B2"], REPLAY_FALLBACK)
     scores, summaries, checks = {}, {}, {}
-    for method, candidates in lists.items():
+    for method, candidates in {**lists, "B0": b0, "H": replay}.items():
         summary, records = evaluate_week(
             history, labels, candidates, display_k=k, candidate_k=pool
         )
@@ -101,8 +107,12 @@ def prepare(day02, day04, output, *, verify_gpu=False):
                for key in weeks[0]["overall"]["delta"]}
         for name in ("B1", "B2", "delta")
     }
+    if fallback_groups(weeks, "B2", config) != REPLAY_FALLBACK:
+        raise ValueError("The replay no longer matches the validation fallback groups")
+    replay = {"challenger": "B2", "fallback": list(REPLAY_FALLBACK),
+              **check_hybrid(weeks, config)}
     report = {"duckdb": duckdb.__version__, "rule": config["copurchase"],
-              "weeks": weeks, "weekly_mean": means}
+              "weeks": weeks, "weekly_mean": means, "exploratory_replay": replay}
     output.mkdir(parents=True, exist_ok=False)
     (output / "copurchases.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"

@@ -13,7 +13,7 @@ DEST = ROOT / "artifacts" / "kaggle" / "day06"
 def build(owner, dest=DEST):
     cells = [
         cell("intro", """# H&M · How large is the purchase rate gap?
-Resample whole shoppers across the two training weeks. Each sample preserves
+Resample whole shoppers across the four training weeks. Each sample preserves
 the shopper's changes in recency group. Only aggregate results leave this run.
 """, "markdown"),
         cell("setup", dedent("""

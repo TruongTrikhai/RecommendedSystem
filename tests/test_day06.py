@@ -24,11 +24,11 @@ class BehaviorTests(unittest.TestCase):
     def test_training_rates_use_summed_counts(self):
         groups = training_counts(self.rows)
         self.assertEqual([g["segment"] for g in groups], list(BANDS))
-        self.assertEqual(sum(g["eligible"] for g in groups), 1088700)
-        self.assertEqual(sum(g["buyers"] for g in groups), 109125)
-        self.assertAlmostEqual(groups[0]["purchase_rate"], 27244 / 145927)
-        self.assertAlmostEqual(groups[0]["repeat_share"], 8626 / 89106)
-        self.assertAlmostEqual(groups[-1]["purchase_rate"], 39837 / 579373)
+        self.assertEqual(sum(g["eligible"] for g in groups), 2167590)
+        self.assertEqual(sum(g["buyers"] for g in groups), 226537)
+        self.assertAlmostEqual(groups[0]["purchase_rate"], 59260 / 309320)
+        self.assertAlmostEqual(groups[0]["repeat_share"], 17033 / 198899)
+        self.assertAlmostEqual(groups[-1]["purchase_rate"], 81538 / 1136389)
 
     def test_validation_cannot_change_training_estimates(self):
         changed = deepcopy(self.rows)
@@ -42,6 +42,8 @@ class BehaviorTests(unittest.TestCase):
             db.execute("""
                 CREATE TABLE outcomes AS
                 SELECT * FROM (VALUES
+                    ('A', DATE '2020-07-29', 'train', 90, FALSE),
+                    ('A', DATE '2020-08-05', 'train', 1, TRUE),
                     ('A', DATE '2020-08-12', 'train', 7, TRUE),
                     ('A', DATE '2020-08-19', 'train', 8, FALSE),
                     ('B', DATE '2020-08-12', 'train', 31, TRUE),
@@ -52,14 +54,15 @@ class BehaviorTests(unittest.TestCase):
                 ) AS t(customer_id, week_start, split, recency_days, bought_7d)
             """)
             got = customer_contributions(db, self.calendar["train"]).fetchall()
-        self.assertEqual(got, [(1, 1, 1, 0, 0, 0), (0, 0, 0, 0, 2, 2)])
+        self.assertEqual(got, [(2, 2, 1, 0, 1, 0), (0, 0, 0, 0, 2, 2)])
 
     def test_weekly_share_weights_item_counts(self):
         weeks = weekly_counts(self.rows)
-        self.assertEqual([w["split"] for w in weeks], ["train"] * 2 + ["validation"] * 3)
-        self.assertAlmostEqual(weeks[0]["share"], 7299 / 181443)
-        self.assertEqual(sum(w["repeats"] for w in weeks), 31990)
-        self.assertEqual(sum(w["labels"] for w in weeks), 890109)
+        self.assertEqual([w["split"] for w in weeks], ["train"] * 4 + ["validation"] * 3)
+        self.assertAlmostEqual(weeks[0]["share"], 7137 / 212783)
+        self.assertAlmostEqual(weeks[2]["share"], 7299 / 181443)
+        self.assertEqual(sum(w["repeats"] for w in weeks), 45996)
+        self.assertEqual(sum(w["labels"] for w in weeks), 1295139)
         self.assertIsNone(pooled([])[0]["repeat_share"])
 
     def test_audit_rejects_unexpected_dates_duplicate_rows_and_invalid_counts(self):
@@ -75,7 +78,7 @@ class BehaviorTests(unittest.TestCase):
         fields = {"week_start", "split", "segment", "eligible", "buyers",
                   "distinct_items", "repeat_items"}
         self.assertTrue(all(set(row) == fields for row in self.rows))
-        audit = {"segments": self.rows, "customer_weeks": 2701595, "item_labels": 890109}
+        audit = {"segments": self.rows, "customer_weeks": 3780485, "item_labels": 1295139}
         self.assertEqual(segment_counts(audit, self.calendar), self.rows)
 
     def test_intervals_and_notebook_outputs(self):

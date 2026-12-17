@@ -2,7 +2,7 @@
 [calendar]
 history_days = 90
 horizon_days = 7
-train = [2020-08-12, 2020-08-19]
+train = [2020-07-29, 2020-08-05, 2020-08-12, 2020-08-19]
 validation = [2020-08-26, 2020-09-02, 2020-09-09]
 holdout = 2020-09-16
 
@@ -24,8 +24,16 @@ seed = 42
 paired_resamples = 2000
 confidence_level = 0.95
 
-# Illustrative business assumptions set before observing outcomes.
+# Original assumptions were two validation wins, an overall HitRate floor
+# and a coverage floor. The following revision was made after Validation
+# and before opening Test. These thresholds are illustrative.
 [decision]
+revision = "post-validation-pre-test"
 min_validation_wins = 2
-max_hit_rate_drop_vs_b0 = 0.005  # absolute, 5 fewer hits per 1,000 buyers
-min_coverage_ratio_vs_b1 = 0.95  # relative to the personalized repeat-purchase rule
+max_hit_rate_drop_vs_b0 = 0.005  # overall and each recency group, fall back to B0 per group
+min_coverage_ratio_vs_b1 = 0.95  # H vs B1, ratio of mean weekly coverage on validation
+min_hit_delta_ci_lower = 0.01  # paired H minus B0 on Test
+
+[retrieval]
+min_recall_gain = 0.01
+min_validation_wins = 2
