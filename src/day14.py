@@ -71,7 +71,7 @@ def train_trials(db, day12, day13, weeks, settings, config, stage, *, verify_gpu
 
 
 def rankings_for_week(db, root, meta, models, config, *, verify_gpu):
-    """Freeze six orders and independently reproduce the stored B2 lists from history."""
+    """Freeze the requested orders and reproduce the stored B2 lists from history."""
     cutoff = date.fromisoformat(meta["week_start"])
     cal = config["calendar"]
     if (meta["split"] != "validation" or cutoff not in cal["validation"]
@@ -85,11 +85,11 @@ def rankings_for_week(db, root, meta, models, config, *, verify_gpu):
     saved = {}
     start = perf_counter()
     for batch in batches(db, root, meta, config, split="validation"):
-        for name, model in models.items():
+        for index, (name, model) in enumerate(models.items()):
             before = perf_counter()
             original, learned = rerank(batch, model, config["ranker"]["num_threads"],
-                                       gpu=verify_gpu)
-            if name == "L1":
+                                       gpu=verify_gpu, feature_names=model.feature_name())
+            if index == 0:
                 saved.update(original)
             rankings[name].update(learned)
             times[name] += perf_counter() - before

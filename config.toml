@@ -63,3 +63,7 @@ num_threads = 2
 # Earlier trials win exact ties in unrounded mean weekly MAP@12.
 [ranker_search]
 additional_truncation_levels = [3, 200]
+
+# Diagnostic refit only. Keep B2 retrieval and the Day 14 decision fixed.
+[ablation]
+remove = ["repeat_rank", "pair_days_90d", "pair_recency_days"]

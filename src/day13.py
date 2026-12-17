@@ -17,7 +17,7 @@ from .day02 import development_transactions
 from .day08 import band, checked_labels, comparison
 from .metrics import evaluate_week
 from .protocol import BANDS, load_config
-from .ranker import batches, fit, rerank, training_data
+from .ranker import batches, fit, project_features, rerank, training_data
 
 
 def check_manifest(root, config):
@@ -43,12 +43,14 @@ def fit_once(db, root, weeks, config, path, *, verify_gpu):
     return model, training
 
 
-def fit_saved(x, y, group, settings, path, *, verify_gpu):
+def fit_saved(x, y, group, settings, path, *, verify_gpu, feature_names=FEATURES):
     """Fit and reload one model while allowing trials to share the same training arrays."""
     start = perf_counter()
-    model, params, fallback = fit(x, y, group, settings, gpu=verify_gpu)
+    x = project_features(x, feature_names)
+    model, params, fallback = fit(x, y, group, settings, gpu=verify_gpu,
+                                  feature_names=feature_names)
     trained = perf_counter()
-    if model.feature_name() != list(FEATURES) or model.current_iteration() < 1:
+    if model.feature_name() != list(feature_names) or model.current_iteration() < 1:
         raise ValueError("Unexpected ranker schema or iteration count")
     model.save_model(str(path))
     restored = lgb.Booster(model_file=str(path))

@@ -114,14 +114,25 @@ def training_data(db, root, weeks, config):
     return np.concatenate(features), np.concatenate(targets), group, stats
 
 
-def fit(features, target, group, settings, *, gpu=False):
+def project_features(matrix, names):
+    """Use the same ordered feature projection for training and inference."""
+    names = tuple(names)
+    if (matrix.shape[1] != len(FEATURES) or not names or len(set(names)) != len(names)
+            or not set(names).issubset(FEATURES)):
+        raise ValueError("Invalid ranker feature projection")
+    if names == FEATURES:
+        return matrix
+    return np.take(matrix, [FEATURES.index(name) for name in names], axis=1)
+
+
+def fit(features, target, group, settings, *, gpu=False, feature_names=FEATURES):
     """Fixed boosting budget. Validation is never passed to the learner."""
     params = dict(settings)
     rounds = params.pop("rounds")
     params.update(objective="lambdarank", label_gain=[0, 1], metric="None", verbosity=-1)
 
     def train():
-        dataset = lgb.Dataset(features, label=target, group=group, feature_name=list(FEATURES))
+        dataset = lgb.Dataset(features, label=target, group=group, feature_name=list(feature_names))
         return lgb.train(params, dataset, num_boost_round=rounds)
 
     fallback = None
@@ -141,9 +152,9 @@ def fit(features, target, group, settings, *, gpu=False):
     return train(), params, fallback
 
 
-def rerank(batch, model, threads, *, gpu=False):
+def rerank(batch, model, threads, *, gpu=False, feature_names=FEATURES):
     """Stable descending model score, then original B2 position. No labels required."""
-    scores = model.predict(batch.features, num_threads=threads)
+    scores = model.predict(project_features(batch.features, feature_names), num_threads=threads)
     if scores.shape != (len(batch.articles),) or not np.isfinite(scores).all():
         raise ValueError("Expected a finite score for every candidate")
     # Pad only the scores. In a short list, padding must sort after every real item.

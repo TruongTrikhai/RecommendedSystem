@@ -15,7 +15,9 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 | B2 · Add co-purchases | 0.02836 | 10.44% | 21.67% | **64.91%** |
 | L · LambdaRank on B2 (L3) | **0.03229** | **12.60%** | 21.67% | 40.94% |
 
-Scores average the same three validation weeks equally. We selected L3 using these weeks, so its advantage needs independent confirmation. L3 beat B0 on HitRate@12 in every recency group on average. No group triggered the fallback. The [decision protocol](reports/day-01/brief.md#decision-protocol) records the changes made after the initial validation results and before Test.
+**Removing repeat features made the coverage gap larger.** We retrained L3 without three features describing whether and when a buyer had bought a particular article. Mean MAP@12 fell by 28.96% and coverage fell to 32.26%. Buyers who had shopped in the previous week accounted for 76.58% of the MAP@12 gap between the two models. [See the ablation, group contributions and coverage breakdown](reports/day-15/ablation.md).
+
+**Policy H uses L3 in all three recency groups.** L3 beat B0 on mean HitRate@12 in every group, so no fallback applied. The 31–90 day group saw the largest coverage drop, from 42.03% with B1 to 14.86% with H. The [decision protocol](reports/day-01/brief.md#decision-protocol) requires further investigation before opening Test. We used the same three equally weighted weeks for selection and evaluation, so the results need independent confirmation.
 
 ### What changed across experiments?
 
@@ -318,3 +320,21 @@ kaggle kernels output YOUR_USERNAME/hm-personalization-day-14 -p artifacts/day14
 ```
 
 Compare `artifacts/day14/hm_day14/validation_comparison.json` with the [published scores and timings](reports/day-14/validation_comparison.json). Compare the three weekly scores before using the mean. GPU training and elapsed time can vary across runs. Run `python -m unittest discover -s tests -p test_day14.py -v` for the selection and replay checks. Install `requirements-eda.txt` and run `python -m src.model_comparison_plot` to redraw the [weekly chart](reports/day-14/weekly_map.png).
+
+### Reproduce Day 15 on Kaggle
+
+The [notebook builder](scripts/build_day15_notebook.py) attaches private outputs from Days 2, 4, 12, 13 and 14 under one account. The [refit](src/day15.py) reads the selected model and fixes each recency group's policy from Day 14 before fitting the reduced model. Use the same LightGBM version and training settings as Day 14.
+
+```sh
+python -m scripts.build_day15_notebook --owner YOUR_USERNAME
+kaggle kernels push -p artifacts/kaggle/day15 --accelerator NvidiaTeslaT4 -t 2700
+kaggle kernels status YOUR_USERNAME/hm-personalization-day-15
+```
+
+Keep `hm_day15/reduced.txt` private. After completion, retrieve the aggregate report only.
+
+```sh
+kaggle kernels output YOUR_USERNAME/hm-personalization-day-15 -p artifacts/day15 --file-pattern 'ablation[.]json$'
+```
+
+Compare `artifacts/day15/hm_day15/ablation.json` with the [published results](reports/day-15/ablation.json). The [decomposition](src/decomposition.py) checks that each week's group contributions sum to its full change. Run `python -m unittest discover -s tests -p test_day15.py -v` for the hand calculations, feature checks and policy replay. Install `requirements-eda.txt` and run `python -m src.ablation_plot` to redraw the [chart](reports/day-15/repeat_features.png).
