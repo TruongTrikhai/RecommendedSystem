@@ -8,7 +8,9 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 **Propose an A/B test.** R2 matched purchases for **70.4 more buyers per 1,000** than shared bestsellers (paired 95% interval from 67.0 to 73.5). Among 50,517 eligible buyers, HitRate@12 rose from 6.59% to 13.63% and MAP@12 from 0.00933 to 0.03621. The gain was concentrated among people who had bought in the last 30 days. For those last active 31–90 days ago, HitRate rose only 0.06 percentage points and MAP fell slightly.
 
-![Paired differences in MAP and top-12 matches per 1,000 buyers for R2 against bestsellers](reports/day-19/holdout.png)
+[Open the one-page product dashboard (PDF)](output/pdf/homepage-dashboard.pdf) · [See the paired intervals against the decision thresholds](reports/day-19/holdout.png)
+
+![R2 matched 70.4 more buyers per 1,000 in the test week. Customers who bought within the prior 30 days accounted for 3,547 of 3,558 net matches.](reports/day-24/dashboard.png)
 
 **Why R2?** The original L3 ordering fell short of the validation coverage target. After seeing that result, we compared three rules and [froze R2 before scoring Test](reports/day-19/decision.md). It protects up to two less popular items from each buyer's past purchases. On Test it retained 98.13% of B1's coverage while giving up 243 hits relative to unrestricted L3. [Read the Test decision and limitations](reports/day-19/test.md) or [check the saved results](reports/day-19/metrics.json).
 
@@ -96,6 +98,7 @@ python -m src.day07
 python -m src.day21
 python -m src.day22
 python -m src.day23
+python -m src.day24
 python -m unittest discover -s tests -v
 ```
 
@@ -108,6 +111,18 @@ The [Day 21 example](src/day21.py) loads [synthetic events](sql/08_experiment_ev
 The [Day 22 calculator](src/day22.py) uses the standard library. Run `python -m src.day22 --baseline 0.05 --daily-assignments 1000` to explore a different daily traffic assumption. To redraw the [power curves](reports/day-22/power.png), install `requirements-eda.txt` and run `python -m src.power_plot`.
 
 The [Day 23 simulation](src/day23.py) uses NumPy and seed 42 to reproduce the [binomial experiment summary](reports/day-23/simulation.json). Run `python -m src.simulation_plot` with `requirements-eda.txt` installed to redraw the [distribution of simulated gains](reports/day-23/simulation.png).
+
+### Reproduce the product dashboard
+
+The [Day 24 checks](src/day24.py) use R2 from the [three validation weeks](reports/day-19/coverage.json) and H from the [reserved week](reports/day-19/metrics.json). The amendment gave H the meaning R2 on Test. Earlier H results used unprotected L3. Weekly gains count additional buyers with at least one match per 1,000 eligible buyers in that week. The 95% intervals apply to the reserved week only.
+
+The [renderer](src/dashboard.py) creates one landscape A4 page and renders the same PDF for the GitHub preview. Neither command reads customer records or reruns Test.
+
+```sh
+python -m pip install -r requirements-dashboard.txt
+python -m src.dashboard --check
+python -m src.dashboard
+```
 
 ## Methods and evaluation calendar
 
