@@ -15,10 +15,16 @@ Run commands from the repository root. The public checks use synthetic examples 
 
 ## Public checks
 
-In a Python 3.12 virtual environment, install the core dependencies once. These commands check the published validation comparison, the policy amendment, the final result and its error breakdown. None of them requires H&M transactions or model weights.
+In a Python 3.12 virtual environment, install the core dependencies once. The [reproducibility check](day-29/reproducibility.md) compares the rendered Validation report with the published version and verifies the R2 amendment, saved Test record and error analysis. It needs no H&M transactions or model weights.
 
 ```sh
 python -m pip install -r requirements.txt
+python -m src.day29
+```
+
+For the underlying reports, run the individual checks.
+
+```sh
 python -m src.validation_report
 python -m src.day19
 python -m src.holdout_report

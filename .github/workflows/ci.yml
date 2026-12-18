@@ -30,3 +30,4 @@ jobs:
       - run: python -m src.day23
       - run: python -m src.dashboard --check
       - run: python -m src.day25 --check
+      - run: python -m src.day29

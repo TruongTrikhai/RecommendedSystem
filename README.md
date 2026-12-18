@@ -64,10 +64,12 @@ uv run --isolated --python 3.12 --with-requirements requirements.txt python -m s
 
 With a Python 3.12 virtual environment, install `requirements.txt` once using `python -m pip install -r requirements.txt`, then run `python -m src.demo`. The [demo](src/demo.py) trains a fresh model and prints the five-method comparison. B2, L3 and R2 should have identical Recall@200 because they reorder the same candidates.
 
-[Reproduction guide](reports/reproduction.md) · [Leakage and denominator checks](reports/day-18/audit.md) · [Saved test metrics](reports/day-19/metrics.json) · [Demo tests](tests/test_day27.py)
+[Reproduction guide](reports/reproduction.md) · [Clean clone and Validation checks](reports/day-29/reproducibility.md) · [Leakage audit](reports/day-18/audit.md) · [Saved test metrics](reports/day-19/metrics.json) · [Demo tests](tests/test_day27.py)
 
 <details>
 <summary>Verify the published results locally</summary>
+
+Run `python -m src.day29` to check the three validation weeks, the published Markdown and the saved R2 evaluation. The command needs only the core dependencies and public files.
 
 ### Replay Day 17 on Validation
 
