@@ -6,22 +6,20 @@ from pathlib import Path
 
 import duckdb
 
-from .protocol import load_config
+from .protocol import BANDS, load_config
 
 
-BANDS = ("1-7", "8-30", "31-90")
 COUNTS = ("eligible", "buyers", "distinct_items", "repeat_items")
 
 
-def segment_counts(audit, calendar):
-    """Select only the counts already reported in the public Day 5 tables."""
+def validate_counts(records, calendar):
+    """Validate and order one public row per development week and recency band."""
     expected = [
         (week.isoformat(), split, band)
         for split in ("train", "validation")
         for week in calendar[split]
         for band in BANDS
     ]
-    records = audit["segments"]
     lookup = {(r["week_start"], r["split"], r["segment"]): r for r in records}
     if len(lookup) != len(records) or set(lookup) != set(expected):
         raise ValueError("Expected one row per development week and recency group")
@@ -33,6 +31,12 @@ def segment_counts(audit, calendar):
                 and (b == 0) == (labels == 0)):
             raise ValueError("Invalid segment counts")
         rows.append({name: r[name] for name in ("week_start", "split", "segment", *COUNTS)})
+    return rows
+
+
+def segment_counts(audit, calendar):
+    """Reconcile the public counts with the upstream Day 5 totals."""
+    rows = validate_counts(audit["segments"], calendar)
     if (sum(r["eligible"] for r in rows) != audit["customer_weeks"]
             or sum(r["distinct_items"] for r in rows) != audit["item_labels"]):
         raise ValueError("Counts do not match the Day 5 audit")

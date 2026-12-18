@@ -1,4 +1,5 @@
--- Assign customers by the last purchase BEFORE the prediction week.
+-- Input: weekly_outcomes from query 02. Output key: (week_start, segment).
+-- Assign customers by the last purchase before the prediction week.
 -- The grid preserves empty bands so a missing rate never becomes a zero.
 WITH bands(segment, first_day, last_day) AS (
     VALUES ('1-7', 1, 7), ('8-30', 8, 30), ('31-90', 31, 90)

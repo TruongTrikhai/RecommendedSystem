@@ -1,6 +1,6 @@
 # Should a fashion retailer personalize its 12 homepage picks?
 
-[Read the one-page decision memo](reports/decision_memo.md) · [Print the memo (PDF)](output/pdf/decision-memo.pdf) · [View the product dashboard](output/pdf/homepage-dashboard.pdf)
+[Read the one-page decision memo](reports/decision_memo.md) · [Print the memo (PDF)](output/pdf/decision-memo.pdf) · [View the product dashboard](output/pdf/homepage-dashboard.pdf) · [Run the synthetic demo](#run-the-synthetic-demo)
 
 **Test personalized picks (R2) against shared bestsellers (B0) for signed-in shoppers who bought in the past 90 days.** Keep bestsellers as the default while measuring whether personalization increases the seven-day purchase rate.
 
@@ -84,12 +84,33 @@ The daily reports record decisions at the time of each analysis. Days 1–18 pre
 
 **Why count missed buyers?** Dropping buyer–weeks with no purchase in the B2 pool would inflate L3's HitRate@12 from **12.60% to 30.57%** with exactly the same hits. The [Day 18 audit](reports/day-18/audit.md) traces the denominator back to transactions and checks whether isolating each 90-day history changes any model input or ranking.
 
-## Run the example
+## Run the synthetic demo
 
-From the repository root, use Python 3.12 in a virtual environment. The Day 1 example uses the standard library. The tests use DuckDB, NumPy and LightGBM on synthetic transactions in temporary directories. They require no GPU or Kaggle account.
+**From a fresh clone with uv**, run one command in the repository root. It sets up an isolated Python 3.12 environment and prints the comparison table. The first run needs access to download any missing packages.
 
 ```sh
-python -m pip install -r requirements.txt
+uv run --isolated --python 3.12 --with-requirements requirements.txt python -m src.demo
+```
+
+**Using pip instead?** In a Python 3.12 virtual environment, install the dependencies once with `python -m pip install -r requirements.txt`. Then run the demo offline.
+
+```sh
+python -m src.demo
+```
+
+The [demo](src/demo.py) generates 10,860 fictional purchase rows. It needs no H&M files, Kaggle account, GPU or saved model. All generated data stays in a temporary directory that is removed on exit.
+
+1. DuckDB builds [90-day histories](sql/01_customer_week.sql), [seven-day outcomes](sql/02_weekly_outcomes.sql) and [recency groups](sql/03_segments.sql). The exercise includes customers at both sides of the 90-day boundary.
+2. [B2](src/copurchase.py) combines past purchases, bestsellers and co-purchases. The [ranker](src/ranker.py) learns from four weeks of synthetic purchases using the L3 settings. [R2](src/coverage_probe.py) protects up to two less popular past purchases.
+3. The [evaluator](src/metrics.py) compares B0, B1, B2, L3 and R2 over three validation weeks. Each week has equal weight. Of 4,102 eligible customer–weeks, 1,098 include a purchase and count toward ranking quality, even when every purchased item is missing from the candidates.
+
+**What to look for.** B2, L3 and R2 should have the same Recall@200 because they rank the same candidates. Their MAP@12 and catalog coverage can change as different items reach the top 12. These synthetic scores illustrate how the pipeline works. The [H&M results](reports/offline.md) come from a separate evaluation.
+
+### Other examples and checks
+
+With the dependencies installed, run individual examples or the test suite. The [demo tests](tests/test_day27.py) independently count eligible shoppers and buyers from the generated purchases.
+
+```sh
 python -m src.day01
 python -m src.day07
 python -m src.day21

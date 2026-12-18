@@ -7,11 +7,10 @@ from tempfile import TemporaryDirectory
 
 import duckdb
 
-from .protocol import load_config
+from .protocol import BANDS, load_config
 
 
 SQL = Path(__file__).resolve().parents[1] / "sql" / "03_segments.sql"
-SEGMENTS = ("1-7", "8-30", "31-90")
 COUNTS = ("eligible", "buyers", "non_buyers", "distinct_items", "repeat_items", "new_items")
 
 
@@ -44,12 +43,12 @@ def reconcile(rows, weeks, day04):
     expected = [(start.isoformat(), split) for start, split in weeks]
     if [(w["week_start"], w["split"]) for w in day04["weeks"]] != expected:
         raise ValueError("Day 4 audit has different dates or splits")
-    if len(rows) != len(weeks) * len(SEGMENTS):
+    if len(rows) != len(weeks) * len(BANDS):
         raise ValueError("Unexpected segment table size")
     for reference in day04["weeks"]:
         start = reference["week_start"]
         group = [r for r in rows if r["week_start"] == start and r["split"] == reference["split"]]
-        if tuple(r["segment"] for r in group) != SEGMENTS:
+        if tuple(r["segment"] for r in group) != BANDS:
             raise ValueError(f"Missing or duplicate segment for {start}")
         for key in COUNTS:
             if sum(row[key] for row in group) != reference[key]:

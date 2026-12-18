@@ -1,11 +1,12 @@
--- One row per eligible customer at each configured prediction date.
--- A day with several purchases contributes one day of activity.
+-- Inputs: transactions(customer_id, t_dat), aligned week_starts and splits.
+-- Output key: (week_start, customer_id). History includes day -90 and excludes day 0.
 WITH calendar AS (
     SELECT
         unnest($week_starts::DATE[]) AS week_start,
         unnest($splits::VARCHAR[]) AS split
 ),
 purchase_days AS (
+    -- Multiple items bought on one day count as one day of activity.
     SELECT DISTINCT customer_id, t_dat
     FROM transactions
 ),

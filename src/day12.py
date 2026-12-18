@@ -95,6 +95,13 @@ def write_week(db, root, cutoff, split, config, *, verify_gpu=False):
     }
 
 
+def load_sources(db, day02: Path, day04: Path):
+    """Expose pre-cutoff purchases and the two development label tables to DuckDB."""
+    development_transactions(db, day02).create_view("development")
+    for table in ("weekly_items", "weekly_outcomes"):
+        db.read_parquet(str(day04 / f"{table}.parquet")).create_view(table)
+
+
 def prepare(day02: Path, day04: Path, output: Path, *, verify_gpu=False):
     if output.exists():
         raise FileExistsError("Choose a new output directory")
@@ -105,9 +112,7 @@ def prepare(day02: Path, day04: Path, output: Path, *, verify_gpu=False):
         stage = Path(tmp) / "ready"
         with duckdb.connect(config={"threads": 2, "memory_limit": "4GB",
                                     "temp_directory": str(Path(tmp) / "spill")}) as db:
-            development_transactions(db, day02).create_view("development")
-            for table in ("weekly_items", "weekly_outcomes"):
-                db.read_parquet(str(day04 / f"{table}.parquet")).create_view(table)
+            load_sources(db, day02, day04)
             for split in ("train", "validation"):
                 for cutoff in config["calendar"][split]:
                     summary = write_week(db, stage, cutoff, split, config, verify_gpu=verify_gpu)
