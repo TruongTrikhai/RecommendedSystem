@@ -2,7 +2,7 @@
 
 **Keep bestsellers as the default and run a 50/50 A/B test of personalized picks** for signed-in shoppers who bought in the past 90 days.
 
-[Decision memo](reports/decision_memo.md) · [Cohort SQL](sql/01_customer_week.sql) · [Model comparison](reports/offline.md) · [A/B design](reports/experiment_design.md) · [Run the demo](#run-the-synthetic-demo)
+[3-minute walkthrough](reports/day-30/walkthrough.md) · [Decision memo](reports/decision_memo.md) · [Cohort SQL](sql/01_customer_week.sql) · [Model comparison](reports/offline.md) · [A/B design](reports/experiment_design.md) · [Run the demo](#run-the-synthetic-demo)
 
 ## H&M offline results · September 16–22, 2020
 
