@@ -1,0 +1,65 @@
+{
+  "source": "synthetic_binomial",
+  "seed": 42,
+  "generator": "PCG64",
+  "repetitions_per_scenario": 2000,
+  "customers_per_arm": 31234,
+  "two_sided_alpha": 0.05,
+  "minimum_useful_gain": 0.005,
+  "scenarios": {
+    "A/A": {
+      "rate_a": 0.05,
+      "rate_b": 0.05,
+      "target_rejection_rate": 0.05,
+      "rejection": {
+        "count": 98,
+        "rate": 0.049,
+        "mcse": 0.004826956,
+        "wilson_95": [
+          0.04037354,
+          0.059355637
+        ]
+      },
+      "significant_decrease": 46,
+      "significant_increase": 52,
+      "purchase_rule": {
+        "count": 1,
+        "rate": 0.0005,
+        "mcse": 0.000499875,
+        "wilson_95": [
+          8.8268e-05,
+          0.002826863
+        ]
+      },
+      "mean_difference": -4.0004e-05,
+      "intervals_covering_truth": 1902
+    },
+    "A/B": {
+      "rate_a": 0.05,
+      "rate_b": 0.055,
+      "target_rejection_rate": 0.8,
+      "rejection": {
+        "count": 1602,
+        "rate": 0.801,
+        "mcse": 0.008927458,
+        "wilson_95": [
+          0.782932732,
+          0.817913206
+        ]
+      },
+      "significant_decrease": 0,
+      "significant_increase": 1602,
+      "purchase_rule": {
+        "count": 979,
+        "rate": 0.4895,
+        "mcse": 0.011177874,
+        "wilson_95": [
+          0.467632898,
+          0.51140736
+        ]
+      },
+      "mean_difference": 0.004975299,
+      "intervals_covering_truth": 1913
+    }
+  }
+}

@@ -26,3 +26,4 @@ jobs:
       - run: python -m src.error_report
       - run: python -m src.day21
       - run: python -m src.day22
+      - run: python -m src.day23

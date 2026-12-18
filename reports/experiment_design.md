@@ -86,6 +86,33 @@ Consider expansion only if the data checks and all three rules pass. Otherwise k
 
 Report the three pre-assignment recency groups as exploratory checks. In the [31–90 day group](day-20/analysis.md), offline R2 gained 627 matches and lost 616. Inspect this group for harm without choosing a new winner from subgroup results.
 
+## Simulation results
+
+**Synthetic experiments only.** At 31,234 assigned customers per arm, the test detected a simulated increase from 5.00% to 5.50% in **80.10%** of runs. With equal purchase rates, the false positive rate was **4.90%**. Both design targets fall inside their respective Monte Carlo intervals.
+
+| Simulation | Assumed A / B | Rejections | Rate | Target | MCSE | 95% Monte Carlo interval |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A/A | 5.00% / 5.00% | 98/2,000 | 4.90% | 5% | 0.48 pp | 4.04% to 5.94% |
+| A/B | 5.00% / 5.50% | 1,602/2,000 | 80.10% | 80% | 0.89 pp | 78.29% to 81.79% |
+
+In A/A, 52 tests favored B and 46 favored A by chance. Both directions count as false positives in a two-sided test. In A/B, all 1,602 significant differences favored B. The remaining 398 tests missed a real increase built into the simulation.
+
+### Would every detection justify expansion?
+
+Only **979 of 2,000 A/B runs (48.95%)** met the purchase rule. The 95% Monte Carlo interval for this share is 46.76% to 51.14%. Another 623 detected an increase but estimated it below the 0.50 pp business threshold. With 31,234 customers per arm, B needs at least 157 more buyers than A to clear that threshold. The assumed true gain sits exactly at the threshold, so sampling variation puts roughly half the estimates below it.
+
+![Of 2,000 simulated A/B tests, 398 had no significant difference, 623 detected a gain below the business threshold and 979 passed the purchase rule.](day-23/simulation.png)
+
+The 39-day design is a reasonable starting point for detecting a 0.50 pp gain at the assumed traffic level. A team that needs a high probability of clearing the business threshold should also evaluate plausible true gains above it. The simulation omits service failures, latency and logging problems. It cannot tell us how much R2 would change live purchases.
+
+### How to reproduce the simulation
+
+For each experiment, draw independent buyer counts from two binomial distributions with 31,234 trials each. The published run used NumPy 2.5.5 with PCG64, seed 42 and separate child streams for A/A and A/B. Each stream draws 2,000 counts for A and then 2,000 for B. Run the planned two-sided pooled test once per experiment. Use the unpooled 95% interval and the observed difference to check the purchase rule.
+
+For a simulated rejection rate $r$ over $R$ repetitions, the Monte Carlo standard error (MCSE) is $\sqrt{r(1-r)/R}$. The table gives 95% Wilson intervals for the rejection frequencies. These intervals describe uncertainty from simulating a finite number of experiments. Each individual test has its own confidence interval for the purchase-rate difference.
+
+Run `python -m src.day23` to reproduce and check the [saved counts and uncertainty estimates](day-23/simulation.json). See the [simulation code](../src/day23.py), [figure code](../src/simulation_plot.py) and [checks](../tests/test_day23.py).
+
 ## Why the denominator matters
 
 **Synthetic example only.** Ten fictional accounts open the homepage. Eight qualify and receive assignments. One B buyer encounters a load error. The other B buyer never scrolls far enough to see the loaded list.
