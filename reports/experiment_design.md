@@ -30,6 +30,40 @@ A buyer can miss the list entirely. Use impressions and clicks for diagnostics. 
 
 **Primary outcome** — For each arm, divide unique buyers by all assigned customers. Count any linked paid order from assignment inclusive to 168 hours later exclusive. Multiple orders count once. Keep non-clickers, failed loads and customers with no purchase. This estimates the intention-to-treat effect of assigning R2.
 
+## Sample size and duration
+
+**Plan for 31,234 customers per arm and about 39 days** if the team wants 80% power to detect a rise in the seven-day purchase rate from 5.00% to 5.50%. That is a gain of 0.50 percentage points (pp), or 10% relative to the assumed baseline.
+
+These are planning assumptions. The three rows are alternative designs for one fixed-horizon test. Each assumes independent accounts, a 50/50 split, a two-sided significance level of 5%, 80% power and **2,000 newly assigned customers per day across both arms**. Returning visits do not add to enrollment.
+
+| MDE | B rate | Per arm | Total assigned | Enrollment days | Follow-up days | Total days |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| +0.25 pp | 5.25% | 122,124 | 244,248 | 123 | 7 | 130 |
+| +0.50 pp | 5.50% | 31,234 | 62,468 | 32 | 7 | 39 |
+| +1.00 pp | 6.00% | 8,158 | 16,316 | 9 | 7 | 16 |
+
+The minimum detectable effect (MDE) is the true increase used to size the test for the target power. The middle design matches the proposed minimum useful gain. The 16-day design would detect a true 0.50 pp increase only about 30% of the time. Detecting half that increase with 80% power would take about 130 days.
+
+![Analytical power at a true 0.50 percentage point gain is 29.90% for the 16-day design, 80.00% for 39 days and 99.98% for 130 days.](day-22/power.png)
+
+Power describes the probability of rejecting equal rates. Rollout also requires a large enough **observed** gain and acceptable service performance. The chance of meeting all rollout rules can therefore be lower than 80%.
+
+### How the estimates were calculated
+
+For control rate $p_A$, assumed treatment rate $p_B$, absolute difference $d=p_B-p_A$ and mean $m=(p_A+p_B)/2$, use the equal-allocation normal approximation without a continuity correction. The $z$ values are standard normal quantiles.
+
+$$
+n_{\text{per arm}} = \left\lceil
+\frac{\left(z_{0.975}\sqrt{2m(1-m)} + z_{0.80}\sqrt{p_A(1-p_A)+p_B(1-p_B)}\right)^2}{d^2}
+\right\rceil
+$$
+
+For the middle design, round 31,233.44 up to 31,234 per arm. Dividing 62,468 assignments by 2,000 gives 31.234 days, so allow 32 enrollment days. Earlier customers complete follow-up while enrollment continues. Allow seven more days after the last assignment.
+
+At 1,000 new assignments per day the same design takes about 70 days. At 4,000 it takes about 23. Actual traffic, random allocation imbalance and late data can delay the final analysis. Stop enrolling once both arms reach the agreed target and keep every assignment, including any excess in the larger arm.
+
+Reproduce the table with `python -m src.day22`. The [calculator](../src/day22.py) also evaluates both tails of the normal approximation for the [power curves](../src/power_plot.py). The [checks](../tests/test_day22.py) verify rounding, the time budget and the published numbers.
+
 ## When to read the result
 
 1. **Before enrollment**, measure the current purchase rate and daily eligible traffic on this same homepage population. Lock sample size, eligibility, policies, analysis and decision limits. The [historical buyer comparison](day-19/test.md) cannot supply the homepage conversion baseline.

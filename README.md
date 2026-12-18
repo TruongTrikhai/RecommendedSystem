@@ -18,6 +18,8 @@ This study uses the [H&M Personalized Fashion Recommendations dataset](https://w
 
 Randomly assign eligible accounts 50/50 to B0 or R2 at their first signed-in homepage visit. Measure the share of **all assigned customers** who buy within seven days, including people who never see the list. The [A/B design](reports/experiment_design.md) defines the decision rules. The [event specification](reports/day-21/events.md) separates assignments, impressions, clicks and payments. No live experiment has run.
 
+**How long would it take?** With an assumed 5% control purchase rate and 2,000 newly assigned customers per day in total, detecting a 0.50 percentage point increase with 80% power takes about **39 days**. The [three sample size scenarios](reports/experiment_design.md#sample-size-and-duration) include the last customer's seven-day follow-up.
+
 ## Validation results
 
 **LambdaRank won all three validation weeks on MAP@12, but missed the coverage target.** Reordering B2’s 200 candidates raised mean MAP@12 by **13.85%** and gave about **22 more buyers per 1,000** a top-12 match. The winning model, L3, retained only **63.46% of B1’s catalog coverage** against a 95% minimum. [See the weekly scores, training cutoffs and runtime](reports/day-14/comparison.md).
@@ -90,6 +92,7 @@ python -m pip install -r requirements.txt
 python -m src.day01
 python -m src.day07
 python -m src.day21
+python -m src.day22
 python -m unittest discover -s tests -v
 ```
 
@@ -98,6 +101,8 @@ The Day 1 example prints the prediction windows and scores two lists for five sy
 The Day 7 example moves one purchased item from rank 13 to rank 2 for a single shopper. It prints the before-and-after ranking metrics, catalog coverage and share of recommendations that repeat a past purchase. Both examples run with the Python standard library.
 
 The [Day 21 example](src/day21.py) loads [synthetic events](sql/08_experiment_events.sql) into DuckDB. Both arms have two buyers out of four assigned customers. The [cohort query](sql/09_experiment_cohort.sql) shows how counting only viewers would give the wrong answer. Run `python -m unittest tests.test_day21 -v` to check the time boundaries and data quality rules.
+
+The [Day 22 calculator](src/day22.py) uses the standard library. Run `python -m src.day22 --baseline 0.05 --daily-assignments 1000` to explore a different daily traffic assumption. To redraw the [power curves](reports/day-22/power.png), install `requirements-eda.txt` and run `python -m src.power_plot`.
 
 ## Methods and evaluation calendar
 
