@@ -2,6 +2,8 @@
 
 **Test R2 against shared bestsellers in a randomized experiment.** For every 1,000 eligible buyers in the reserved week, the personalized list matched a purchase for **70.4 more people** than bestsellers did. The paired 95% interval runs from 67.0 to 73.5. Keep bestsellers as the default until a live test measures whether personalization changes purchases.
 
+[Read the decision memo](decision_memo.md) · [Review the experiment design](experiment_design.md)
+
 ![R2 gained 206.3 matches per 1,000 buyers last active 1–7 days ago, 48.1 for 8–30 days and 0.6 for 31–90 days.](day-20/paired.png)
 
 ## How the comparison works
@@ -23,6 +25,21 @@ Of 534,006 customers with a purchase in the previous 90 days, 50,517 bought agai
 | HitRate@12 | 6.59% | 13.63% | +7.04 pp | +6.70 to +7.35 pp |
 
 The lower bounds cleared the required zero MAP gain and one percentage point HitRate gain. No recency group lost more than the permitted 0.5 percentage points of HitRate. The [2,000 paired bootstrap draws](day-19/test.md) capture uncertainty across buyers within this week. They do not address seasonal variation or the effect of showing recommendations.
+
+## What did personalization add?
+
+The size of the gain depends on the starting point. Across the same 50,517 buyers, R2 matched 70.4 more per 1,000 than shared bestsellers. Against a simple rule that puts past purchases first, the difference shrank to 22.7 per 1,000.
+
+| Alternative list | Buyers matched out of 50,517 | Additional buyers matched by R2 per 1,000 |
+| --- | ---: | ---: |
+| B0 · Shared bestsellers | 3,328 | +70.4 |
+| B1 · Past purchases first | 5,737 | +22.7 |
+| B2 · Past purchases and co-purchases | 5,923 | +19.1 |
+| L3 · Ranking without protected slots | 7,129 | -4.8 |
+
+R2 matched 6,886 buyers. Compared with L3, it gave up 243 matches while expanding the number of distinct products across all lists from 16,096 to 26,174. We chose this trade-off on validation to keep at least 95% of B1's catalog coverage.
+
+Only the B0 comparison has the paired intervals above. The other rows describe [the same saved week](day-19/test.md#what-did-the-ranking-model-contribute) and do not establish how shoppers would respond to a different list.
 
 ## Where the decision is fragile
 

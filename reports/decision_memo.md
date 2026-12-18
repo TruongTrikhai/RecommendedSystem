@@ -1,10 +1,10 @@
 # Homepage picks for returning shoppers
 
-**Run a 50/50 A/B test of 12 personalized picks (R2) against shared bestsellers (B0) for signed-in customers who bought in the past 90 days.** Keep bestsellers as the default while we measure the effect on purchases.
+**Run a 50/50 A/B test of 12 personalized picks (R2) against shared bestsellers (B0) for signed-in customers who bought in the past 90 days.** Keep B0 as the default until the test shows a meaningful increase in purchases.
 
 ## Why test personalization?
 
-R2 uses each shopper's history and keeps up to two less popular items they bought before. It beat B0 on ranking quality in all three weeks used to select the approach.
+R2 uses purchase history and saves up to two spots for less popular items the shopper bought before. It beat B0 on ranking quality in all three selection weeks.
 
 We held back September 16-22, 2020 for a final comparison. Of 534,006 eligible H&M customers, 50,517 bought again that week. A match means the buyer purchased at least one of the 12 picks. **R2 matched 70.4 more buyers per 1,000 than B0.**
 
@@ -19,18 +19,20 @@ MAP@12 rewards matches near the top. Intervals reflect uncertainty across buyers
 
 Among 18,431 buyers who last shopped 31-90 days earlier, R2 gained 627 matches and lost 616. That leaves just **11 of the 3,558 net additional matches** in this group. Monitor it separately.
 
-One week may miss seasonal shifts. The data record purchases but no homepage views. R2 may simply predict what shoppers would buy anyway.
+One week may miss seasonal shifts. Without homepage views, we cannot tell whether R2 would change purchases or simply predict what shoppers would buy anyway.
 
 ## How to measure the impact
 
-**Before launch**, confirm the baseline purchase rate and daily eligible traffic. Randomize by account at the first signed-in homepage visit and keep assignments fixed. Log eligibility, assignment, policy version, impressions, clicks, load failures, latency and payments.
+**Before launch**, verify traffic and purchase rates, agree on service limits and check whether five extra buyers per 1,000 would justify the cost of personalization.
 
-**Measure the seven-day purchase rate** across all assigned customers, including those who never see the list. Count each customer once and wait seven days after the final assignment.
+Randomize once per account at the first signed-in homepage visit. Log eligibility, assignment, policy version, impressions, clicks, load failures, latency and payments.
 
-**Allow about 39 days** for 31,234 customers per arm and full follow-up, assuming a 5% baseline and 2,000 new assignments per day. In 2,000 simulations with a true 0.50 pp gain, 80.10% detected a difference and 48.95% met the proposed purchase rule.
+**Measure the seven-day purchase rate** for everyone assigned, even if the list never loads. Count each customer once. Wait seven days after the last assignment.
+
+**Allow about 39 days** for 31,234 customers per arm, assuming a 5% baseline and 2,000 new assignments per day. In 2,000 simulations with a 0.50 pp gain, 80.10% detected a difference and 48.95% met the proposed purchase rule. The assumed gain was exactly at the cutoff.
 
 ## When to expand
 
-Require at least **5 additional buyers per 1,000 assigned customers**, a significant two-sided result at 5% and a 95% confidence interval above zero. For each customer's first list request, limit the increase in failures to 0.10 pp and the increase in 95th-percentile latency to 100 ms. **Keep B0 if any check fails.**
+The proposed minimum is **5 additional buyers per 1,000 assigned customers** over seven days. Require a significant two-sided result at 5% and a 95% confidence interval above zero. On first requests, limit the increase in failures to 0.10 pp and in 95th-percentile latency to 100 ms. **Keep B0 if any check fails.**
 
 [Dashboard](../output/pdf/homepage-dashboard.pdf) · [Offline evidence](offline.md) · [A/B design and simulation](experiment_design.md) · [Event specification](day-21/events.md)

@@ -1,4 +1,4 @@
-# Would personalized homepage picks bring more customers back to buy?
+# Would personalized homepage picks increase the seven-day purchase rate?
 
 **Proposed A/B experiment · No live traffic or conversion results.** Compare the frozen R2 policy with shared bestsellers. The decision is whether to expand R2 to returning customers who open the homepage.
 
@@ -42,9 +42,7 @@ These are planning assumptions. The three rows are alternative designs for one f
 | +0.50 pp | 5.50% | 31,234 | 62,468 | 32 | 7 | 39 |
 | +1.00 pp | 6.00% | 8,158 | 16,316 | 9 | 7 | 16 |
 
-The minimum detectable effect (MDE) is the true increase used to size the test for the target power. The middle design matches the proposed minimum useful gain. The 16-day design would detect a true 0.50 pp increase only about 30% of the time. Detecting half that increase with 80% power would take about 130 days.
-
-![Analytical power at a true 0.50 percentage point gain is 29.90% for the 16-day design, 80.00% for 39 days and 99.98% for 130 days.](day-22/power.png)
+The minimum detectable effect (MDE) is the true increase used to size the test for the target power. The middle design matches the proposed minimum useful gain. The [power curves](day-22/power.png) show that the 16-day design would detect a true 0.50 pp increase only about 30% of the time. Detecting half that increase with 80% power would take about 130 days.
 
 Power describes the probability of rejecting equal rates. Rollout also requires a large enough **observed** gain and acceptable service performance. The chance of meeting all rollout rules can therefore be lower than 80%.
 
@@ -74,7 +72,7 @@ Test equal purchase rates against a two-sided alternative with a pooled two-prop
 
 ## What would justify rollout?
 
-These are **illustrative planning limits**. Product and engineering would need to confirm them against economics and service performance before a live test.
+These are **illustrative planning limits**. Before enrollment, Product should confirm what five extra buyers per 1,000 assigned customers would be worth after accounting for serving costs. Engineering should verify the service limits against current performance. Analytics should check that assignments, first requests and payments reconcile with the source logs.
 
 | Measure | Proposed rule |
 | --- | --- |

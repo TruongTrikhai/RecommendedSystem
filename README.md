@@ -2,29 +2,29 @@
 
 [Read the one-page decision memo](reports/decision_memo.md) · [Print the memo (PDF)](output/pdf/decision-memo.pdf) · [View the product dashboard](output/pdf/homepage-dashboard.pdf)
 
-For shoppers who bought something in the last 90 days, would a personalized list rank next week's purchases above a shared list of bestsellers?
+**Test personalized picks (R2) against shared bestsellers (B0) for signed-in shoppers who bought in the past 90 days.** Keep bestsellers as the default while measuring whether personalization increases the seven-day purchase rate.
 
-This study uses the [H&M Personalized Fashion Recommendations dataset](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/data). The homepage placement is a hypothetical product scenario. Historical purchases can tell us how well a list matches what people buy. Measuring incremental sales would require a randomized experiment.
+The homepage is a hypothetical product scenario. The [H&M purchase history](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/data) records what people bought. It cannot tell us whether showing a list changed their decision.
 
 ## Reserved week · September 16–22, 2020
 
-**Propose an A/B test.** R2 matched purchases for **70.4 more buyers per 1,000** than shared bestsellers (paired 95% interval from 67.0 to 73.5). Among 50,517 eligible buyers, HitRate@12 rose from 6.59% to 13.63% and MAP@12 from 0.00933 to 0.03621. The gain was concentrated among people who had bought in the last 30 days. For those last active 31–90 days ago, HitRate rose only 0.06 percentage points and MAP fell slightly.
-
-[See the paired intervals against the decision thresholds](reports/day-19/holdout.png)
+Of 534,006 eligible customers, 50,517 bought again. Among those buyers, R2 matched at least one purchase for **70.4 more people per 1,000** than B0 (paired 95% interval from 67.0 to 73.5). The 31–90 day group gained only 11 net matches among 18,431 buyers. [See the evidence and limits](reports/offline.md).
 
 ![R2 matched 70.4 more buyers per 1,000 in the test week. Customers who bought within the prior 30 days accounted for 3,547 of 3,558 net matches.](reports/day-24/dashboard.png)
 
-**Why R2?** The original L3 ordering fell short of the validation coverage target. After seeing that result, we compared three rules and [froze R2 before scoring Test](reports/day-19/decision.md). It protects up to two less popular items from each buyer's past purchases. On Test it retained 98.13% of B1's coverage while giving up 243 hits relative to unrestricted L3. [Read the Test decision and limitations](reports/day-19/test.md) or [check the saved results](reports/day-19/metrics.json).
-
-**Where did R2 miss?** For 29,028 of 43,631 misses, none of the buyer's purchases entered the 200 candidates. Yet for 1,794 of the 1,795 buyers matched only by bestsellers, the pool contained at least one purchase. See the [offline recommendation](reports/offline.md) and [30-case review against the full population](reports/day-20/analysis.md).
-
 ## Proposed homepage experiment
 
-Randomly assign eligible accounts 50/50 to B0 or R2 at their first signed-in homepage visit. Measure the share of **all assigned customers** who buy within seven days, including people who never see the list. The [A/B design](reports/experiment_design.md) defines the decision rules. The [event specification](reports/day-21/events.md) separates assignments, impressions, clicks and payments. No live experiment has run.
+Randomly assign eligible accounts 50/50 to B0 or R2 at their first signed-in homepage visit. The proposed threshold is **5 additional buyers per 1,000 assigned customers** within seven days. Count everyone assigned, including customers who never see the list. Expansion also requires statistical evidence and acceptable load times and failure rates. [Review the proposed rules](reports/experiment_design.md#what-would-justify-rollout) and [events to collect](reports/day-21/events.md). No live experiment has run.
 
 **How long would it take?** With an assumed 5% control purchase rate and 2,000 newly assigned customers per day in total, detecting a 0.50 percentage point increase with 80% power takes about **39 days**. The [three sample size scenarios](reports/experiment_design.md#sample-size-and-duration) include the last customer's seven-day follow-up.
 
 **Simulation only.** Across 2,000 A/A tests, 4.90% flagged a difference by chance. Across 2,000 A/B tests with a true 0.50 percentage point gain, 80.10% detected a difference and 48.95% met the proposed purchase rule. [See why the two rates differ](reports/experiment_design.md#simulation-results).
+
+## Why choose R2?
+
+R2 protects up to two less popular past purchases in the 12 picks. In the reserved week, it matched 243 fewer buyers than unrestricted LambdaRank (L3) but covered 10,078 more distinct items across all lists. [Compare the alternatives](reports/offline.md#what-did-personalization-add) or [check the paired intervals against the decision thresholds](reports/day-19/holdout.png).
+
+**Where did R2 miss?** For 29,028 of 43,631 misses, none of the buyer's purchases entered the 200 candidates. Yet for 1,794 of the 1,795 buyers matched only by bestsellers, the pool contained at least one purchase. See the [30-case review against the full population](reports/day-20/analysis.md) and [saved results](reports/day-19/metrics.json).
 
 ## Validation results
 
@@ -36,6 +36,9 @@ Randomly assign eligible accounts 50/50 to B0 or R2 at their first signed-in hom
 | B1 · Past purchases first | 0.02767 | 10.17% | 20.37% | 64.52% |
 | B2 · Add co-purchases | 0.02836 | 10.44% | 21.67% | **64.91%** |
 | L · LambdaRank on B2 (L3) | **0.03229** | **12.60%** | 21.67% | 40.94% |
+| R2 · L3 with up to two protected slots | 0.03214 | 12.24% | 21.67% | 63.47% |
+
+R2 was selected after comparing three protection rules on the same validation weeks. It retained 98.37% of B1's coverage. The [pre-Test amendment](reports/day-19/decision.md) documents the choice. The [reserved week](reports/day-19/test.md) was scored once.
 
 **Removing repeat features made the coverage gap larger.** We retrained L3 without three features describing whether and when a buyer had bought a particular article. Mean MAP@12 fell by 28.96% and coverage fell to 32.26%. Buyers who had shopped in the previous week accounted for 76.58% of the MAP@12 gap between the two models. [See the ablation, group contributions and coverage breakdown](reports/day-15/ablation.md).
 
@@ -57,21 +60,13 @@ Randomly assign eligible accounts 50/50 to B0 or R2 at their first signed-in hom
 
 ### Why look at recency?
 
-Putting past purchases first raised mean **MAP@12 from 0.00696 to 0.02767** across three validation weeks. The rule beat bestsellers on MAP@12 in each week. HitRate@12 rose from 6.13% to 10.17% overall, but fell in all three weeks for buyers whose last purchase was 31–90 days earlier.
+In the [training weeks](reports/day-06/customer_behavior.md), even shoppers active in the prior seven days bought mostly different items. Of their distinct purchases per week, 91.44% were absent from their own 90-day history. The [behavior notebook](notebooks/01_customer_behavior.ipynb) explains the counts.
 
-![Change in buyers with a top-12 match per 1,000. The most recent group gained 155.8 and the 31–90 day group lost 9.5.](reports/day-08/hit_rate.png)
-
-The comparison covers 168,996 buyer–weeks. [See the weekly scores, paired gains and losses](reports/day-08/baselines.md) or [inspect the aggregates](reports/day-08/validation.json).
-
-## What purchase history can tell us
-
-![Training weeks, July 29–August 25, 2020. Seven-day purchase rates declined from 19.16% to 7.18% as the time since the previous purchase increased.](reports/day-06/purchase_rate.png)
-
-Recent shoppers often returned to buy something different. In the four training weeks, **91.44% of the items they bought** were absent from their own 90-day purchase history, counting each article once per shopper per week. This motivated the comparison with co-purchases.
-
-[Explore the notebook](notebooks/01_customer_behavior.ipynb) · [View the weekly repeat chart and analysis](reports/day-06/customer_behavior.md)
+In [early validation](reports/day-08/baselines.md), showing past purchases first (B1) helped recent buyers but lost matches against B0 in the 31–90 day group every week. That finding motivated the separate recency checks for R2.
 
 ## Study progress
+
+The daily reports record decisions at the time of each analysis. Days 1–18 precede the [R2 amendment](frozen-r2.json) and the [single reserved evaluation](reports/day-19/test.md).
 
 **Study design.** The [decision brief](reports/day-01/brief.md), [configuration](config.toml), and [decision rules](src/protocol.py) document the initial design and the amendments made after observing validation scores. An A/B proposal requires a lower 95% confidence bound of at least +1 percentage point for the HitRate gain on Test, alongside the MAP and recency checks.
 
@@ -135,6 +130,7 @@ python -m src.day25 --check
 | B2 · Co-purchases | Add items that other shoppers bought together on the same day. Keep up to 200 unique candidates. |
 | C3 · Expanded pool | Add up to five variants sharing a product code and 35 seven-day bestsellers by age group. Four training weeks determined these limits. |
 | L · Learned ranking | Reorder the selected B2 candidates with LightGBM LambdaRank. Compare against the rule on the identical pool. |
+| R2 · Final policy | Keep up to two less popular past purchases in the top 12 and fill the other slots in L3 order. |
 
 Promote C3 only with a mean Recall@200 gain of at least one percentage point over B2 and a strict gain in at least two of three validation weeks. Select B1, B2 or L by mean weekly MAP@12. Use B0 for any recency group losing more than 0.5 percentage points of HitRate@12 versus B0. Recompute the resulting policy H's overall scores and catalog coverage before freezing it. The primary reserved comparison is H versus B0.
 
