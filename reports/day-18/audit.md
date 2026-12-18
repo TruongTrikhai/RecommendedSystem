@@ -35,4 +35,4 @@ There were 534,379 distinct buyer–article purchases across the three weeks. Of
 
 **Keep Test closed.** These checks support the integrity of the validation replay. They do not provide independent evidence of future performance. H retained 63.46% of B1's catalog coverage, below the [95% requirement](../day-16/decision.md). The audit used no reserved-week outcomes and changed no selection rule.
 
-[Aggregate audit](audit.json) · [Reproduction instructions](../../README.md#verify-the-day-18-audit)
+[Aggregate audit](audit.json) · [Reproduction instructions](../reproduction.md#verify-the-day-18-audit)

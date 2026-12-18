@@ -48,4 +48,4 @@ Use the explicit list of 11 model inputs in `FEATURES`. Keep `customer_id`, `wee
 4. **Score parity.** DuckDB 1.3.2 and NumPy 2.1.3 built the partitions. PyTorch on a Tesla T4 independently checked AP, recall and hit for all 395,533 buyer–weeks. All validation B2 metrics reproduced Day 11, including Recall@200 of 21.6745%. Reordering the same candidates must preserve that recall.
 5. **Reading the data.** The private Kaggle path is `hm_day12/candidate_week/<split>/<YYYY-MM-DD>/part-*.parquet`. Files occupy 481.2 MiB with Zstandard compression. Keep each buyer–week together and order by `week_start, customer_id, b2_rank` when combining files. The same buyer can appear in multiple weeks.
 
-[Aggregate audit](candidate_audit.json) · [Kaggle builder](../../scripts/build_day12_notebook.py) · [Run instructions](../../README.md#reproduce-day-12-on-kaggle)
+[Aggregate audit](candidate_audit.json) · [Kaggle builder](../../scripts/build_day12_notebook.py) · [Run instructions](../reproduction.md#reproduce-day-12-on-kaggle)

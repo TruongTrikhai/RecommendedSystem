@@ -35,4 +35,4 @@ R2 changed the displayed set for 122,268 buyer–weeks. It gained 302 hits and l
 
 The [runner](../../src/day19.py) verifies both decisions and the private weights before reading reserved outcomes. Score September 16–22 once. Retain missed buyers and out-of-pool purchases. Apply the [existing decision criteria](../day-01/brief.md#decision-protocol) to paired 95% intervals from 2,000 buyer resamples with seed 42. Do not select another policy using Test. Store individual scores and review lists privately.
 
-The [validation experiment](../../src/coverage_probe.py) took 367.45 seconds on Kaggle. LightGBM predicted on CPU. A Tesla T4 sorted scores and checked AP, hit and recall for 506,988 buyer–variant observations. [Aggregate validation results](coverage.json) · [Verification instructions](../../README.md#verify-the-day-19-decision)
+The [validation experiment](../../src/coverage_probe.py) took 367.45 seconds on Kaggle. LightGBM predicted on CPU. A Tesla T4 sorted scores and checked AP, hit and recall for 506,988 buyer–variant observations. [Aggregate validation results](coverage.json) · [Verification instructions](../reproduction.md#verify-the-day-19-decision)

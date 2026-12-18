@@ -30,4 +30,4 @@ The three validation weeks show the same group ordering. We use these weeks to c
 
 ## Reproduction
 
-The [public notebook](../../notebooks/01_customer_behavior.ipynb) reads the 21 sets of [Day 5 counts](../day-05/segments.md) and the aggregate bootstrap results. The [private computation](../../src/day06.py) used only training rows from Day 4 for the bootstrap. Its totals matched the four training weeks in Day 5. See the [run instructions](../../README.md#reproduce-day-6).
+The [public notebook](../../notebooks/01_customer_behavior.ipynb) reads the 21 sets of [Day 5 counts](../day-05/segments.md) and the aggregate bootstrap results. The [private computation](../../src/day06.py) used only training rows from Day 4 for the bootstrap. Its totals matched the four training weeks in Day 5. See the [run instructions](../reproduction.md#reproduce-day-6).

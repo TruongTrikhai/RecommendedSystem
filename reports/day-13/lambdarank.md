@@ -38,4 +38,4 @@ Mean weekly catalog coverage fell from **64.91% to 39.46%**. The share of top-12
 
 The comparison isolates ordering within B2. Final model selection and the recency fallback follow the [decision protocol](../day-01/brief.md#decision-protocol) after the remaining validation comparisons.
 
-[Aggregate results](ranker_audit.json) · [Notebook builder](../../scripts/build_day13_notebook.py) · [Reproduction instructions](../../README.md#reproduce-day-13-on-kaggle)
+[Aggregate results](ranker_audit.json) · [Notebook builder](../../scripts/build_day13_notebook.py) · [Reproduction instructions](../reproduction.md#reproduce-day-13-on-kaggle)

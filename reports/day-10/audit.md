@@ -52,4 +52,4 @@ This audit checked all 537,556 eligible shoppers. At 200 candidates each, storin
 
 Build the catalog, popularity and co-purchases from the full pre-cutoff history. Limit storage by processing one week at a time and writing private Parquet batches. Check the customer–week–article key before attaching item labels. Keep every scored buyer, even with zero matches, and measure coverage over the same buyers. When changing label-week transactions to test for leakage, compare features and rankings on a fixed cohort with fixed model weights. Separately check that pre-cutoff eligibility is unchanged.
 
-[Aggregate audit](week_audit.json) · [Run instructions](../../README.md#reproduce-the-day-10-audit)
+[Aggregate audit](week_audit.json) · [Run instructions](../reproduction.md#reproduce-the-day-10-audit)

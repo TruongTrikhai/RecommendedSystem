@@ -42,6 +42,6 @@ For two actual shoppers, we compared the dates in their histories with the SQL o
 
 The private Kaggle run used DuckDB 1.3.2 on CPU to build the table. Separately, [PyTorch on a Tesla T4](../../src/gpu_check.py) accumulated raw transactions into a customer-by-date matrix on CUDA. It counted active dates and located the most recent active day in each window. The eligible IDs, purchase-day counts and recency values matched SQL for all **4,314,491 pairs**, with zero differences.
 
-Notebook version 3 used PyTorch 2.11.0+cu130 and CUDA 13.0. Peak PyTorch allocation was about 560 MiB. The [run instructions](../../README.md#reproduce-day-3-on-kaggle) produce two private outputs, `hm_day03/customer_week.parquet` and `hm_day03/weekly_audit.json`. Only aggregate checks are included here.
+Notebook version 3 used PyTorch 2.11.0+cu130 and CUDA 13.0. Peak PyTorch allocation was about 560 MiB. The [run instructions](../reproduction.md#reproduce-day-3-on-kaggle) produce two private outputs, `hm_day03/customer_week.parquet` and `hm_day03/weekly_audit.json`. Only aggregate checks are included here.
 
 For the next step, start with the seven training and validation snapshots. Left join outcomes on both customer and week so shoppers with no subsequent purchases remain in the denominator. Keep `holdout_history` out of that join.

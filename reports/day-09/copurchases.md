@@ -68,4 +68,4 @@ The replay beat B0 on MAP in all three weeks. Relative to B2 alone, HitRate rose
 
 The retrieval tables use unrounded B2 minus B1 values. Rate differences are in percentage points (pp). Counts sum across weeks. These offline results cannot establish a sales effect.
 
-[Aggregate results](copurchases.json) · [Scoring code](../../src/day09.py) · [Tests](../../tests/test_day09.py) · [Run instructions](../../README.md#reproduce-day-9-on-kaggle)
+[Aggregate results](copurchases.json) · [Scoring code](../../src/day09.py) · [Tests](../../tests/test_day09.py) · [Run instructions](../reproduction.md#reproduce-day-9-on-kaggle)

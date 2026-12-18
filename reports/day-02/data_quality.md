@@ -46,6 +46,6 @@ The split verified row conservation and the presence of all seven reserved dates
 
 ## Reproducibility
 
-The first private Kaggle run completed on CPU with internet disabled, Python 3.13.18 and DuckDB 1.3.2. The [notebook builder](../../scripts/build_day02_notebook.py) bundles the same [preparation code](../../src/day02.py) and [calendar](../../config.toml) used by the tests. The [run instructions](../../README.md#reproduce-day-2-on-kaggle) explain how to regenerate the audit with authorized access.
+The first private Kaggle run completed on CPU with internet disabled, Python 3.13.18 and DuckDB 1.3.2. The [notebook builder](../../scripts/build_day02_notebook.py) bundles the same [preparation code](../../src/day02.py) and [calendar](../../config.toml) used by the tests. The [run instructions](../reproduction.md#reproduce-day-2-on-kaggle) explain how to regenerate the audit with authorized access.
 
 Two synthetic checks specifically cover leakage. Changing purchases in the reserved week leaves the development rows and report unchanged. Making the reserved file unreadable still allows the development reader to run.

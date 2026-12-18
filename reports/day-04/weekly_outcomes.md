@@ -50,4 +50,4 @@ Kaggle notebook version 2 used the Day 2 development partition and the Day 3 sna
 | --- | --- |
 | `weekly_outcomes.parquet` | One row per customer and week. Use `bought_7d`, `items_7d`, `repeat_items_7d` and `new_items_7d` as outcomes only. |
 | `weekly_items.parquet` | One row per customer, week and article. `is_repeat` records whether the shopper bought the same article in the prior 90 days. `purchase_rows` keeps the original multiplicity for auditing. |
-| `outcomes_audit.json` | Aggregate totals and GPU checks used for this report. See the [run instructions](../../README.md#reproduce-day-4-on-kaggle). |
+| `outcomes_audit.json` | Aggregate totals and GPU checks used for this report. See the [run instructions](../reproduction.md#reproduce-day-4-on-kaggle). |

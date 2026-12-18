@@ -61,4 +61,4 @@ DuckDB and Python built the pools on Kaggle. PyTorch on a Tesla T4 independently
 
 Use the original B2 order as the rule baseline for LambdaRank. Build the same pool for four training and three validation weeks. Keep the reserved September 16–22 week closed. Offline recall cannot establish a change in conversion or revenue.
 
-[Aggregate results](retrieval.json) · [Kaggle notebook builder](../../scripts/build_day11_notebook.py) · [Run instructions](../../README.md#reproduce-day-11-on-kaggle)
+[Aggregate results](retrieval.json) · [Kaggle notebook builder](../../scripts/build_day11_notebook.py) · [Run instructions](../reproduction.md#reproduce-day-11-on-kaggle)
